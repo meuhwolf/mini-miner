@@ -148,6 +148,7 @@ nav button.on::before{display:none}
 .tile .chip{font-size:11px;padding:2px 6px 2px 4px}
 .cats{display:flex;gap:6px;margin-bottom:8px}.cat{flex:1;padding:8px 4px;border-radius:9px;border:2px solid #3a2c18;background:linear-gradient(#1b1e28,#0b0d12);color:var(--mut);font:700 13px Georgia,serif}.cat.on{border-color:#e6ad45;color:#ffe3a6;background:linear-gradient(#5e4014,#2a1c08)}
 button.b.bad{background:linear-gradient(180deg,#e8705c,#a02a1c 60%,#7a1d12);border-color:#ffb0a366;color:#fff;text-shadow:0 1px 0 #0006;box-shadow:0 3px 0 #3a0c06,0 0 14px #e8705c40}
+.block.art{image-rendering:auto}.art-icons .dot{image-rendering:auto}.pick img{width:62px;height:auto;display:block}
 </style></head><body>
 <header id="hud"></header><main id="m"></main>
 <nav id="nav"></nav>
@@ -250,7 +251,7 @@ function paintBlock(){
  b.className="block";
  b.style.background=blk.id==="stone"?"radial-gradient(circle at 30% 30%,#a7acb5,#7b808a)":
  `radial-gradient(circle at 25% 30%,${c} 0 13%,transparent 14%),radial-gradient(circle at 72% 24%,${c} 0 10%,transparent 11%),radial-gradient(circle at 58% 68%,${c} 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,${c} 0 9%,transparent 10%),radial-gradient(circle at 82% 78%,${c} 0 8%,transparent 9%),#4b505b`;
- $("#stage").style.background=BG[S.depth];$("#stage").style.setProperty("--glow",o.c);b.style.background="url("+tex(blk.id)+") center/100% 100%";$("#bn").textContent=o.n;updBar();
+ const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ba=art("bloc-"+blk.id);b.classList.toggle("art",!!ba);b.style.background="url("+(ba||tex(blk.id))+") center/100% 100%";$("#bn").textContent=o.n;updBar();
 }
 let AC,qt=0;
 function beep(f,d,type,vol,slide){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -264,9 +265,24 @@ ding(){beep(1040,.25,"sine",.06);vib(40)},
 pres(){beep(120,.8,"sawtooth",.05,900);vib([50,50,100])}};
 const TX={};
 const BG=["linear-gradient(#27304a,#5a4658 55%,#2a2019)","linear-gradient(#2a2118,#15100c)","linear-gradient(#1c2a3a,#0e1620)","linear-gradient(#2a1f4a,#120c24)","linear-gradient(#0c3b40,#051c1f)","linear-gradient(#0c1030,#02030a)","linear-gradient(#5a1608,#140302)","linear-gradient(#2a0f3a,#05010a)"];
+// ===== IMAGES PERSONNALISÉES (dossier images/ à côté du jeu) =====
+const ART_DIR="images/",ART={};let artT=0;
+const art=n=>ART[n]||null;
+const pkHTML=()=>{const a=art("pioche-"+S.pick)||art("pioche");return a?`<img src="${a}" alt="">`:"⛏️"};
+function loadArt(){
+ if(!/^https?:$/.test(location.protocol))return;
+ const names=["fond-mine","fond-jeu","pioche"];
+ for(let i=0;i<=7;i++)names.push("fond-"+i);
+ for(let i=0;i<D.picks.length;i++)names.push("pioche-"+i);
+ for(const k in D.ores)names.push("bloc-"+k,"icone-"+k);
+ for(const k in D.ingots)names.push("icone-"+k);
+ for(const n of names){const im=new Image(),u=ART_DIR+n+".png";im.onload=()=>{ART[n]=u;clearTimeout(artT);artT=setTimeout(artApply,200)};im.src=u}
+}
+function artApply(){document.documentElement.classList.toggle("art-icons",Object.keys(ART).some(k=>k.startsWith("icone-")));
+ const bg=art("fond-jeu");if(bg)document.body.style.background="url("+bg+") center/cover fixed #07080c";
+ hud();render();paintBlock();const p=$("#pk");if(p)p.innerHTML=pkHTML()}
 function tex(id){
- const custom={stone:"stone",copper:"copper",coal:"coal",iron:"iron",crystal:"soul"};
- if(custom[id])return "assets/minerals/"+custom[id]+".svg?v=3";
+ const A=art("icone-"+id);if(A)return A;
  if(TX[id])return TX[id];
  let s=0;for(const ch of id)s=(s*31+ch.charCodeAt(0))>>>0;
  const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
@@ -289,7 +305,7 @@ function float(t,col){const s=$("#stage");if(!s)return;const e=document.createEl
 function hit(auto){
  if(!blk)return;let d=dmg()*(auto?.5+.05*lv("autod"):1);const cr=Math.random()<.04*lv("crit");if(cr)d*=2;blk.hp-=d;
  const b=$("#blk");if(b){b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit")}
- const p=$("#pk");if(p){p.style.filter="hue-rotate("+S.pick*55+"deg) drop-shadow(0 2px 2px #0006)";p.classList.remove("sw");void p.offsetWidth;p.classList.add("sw")}
+ const p=$("#pk");if(p){p.style.filter=(art("pioche-"+S.pick)||art("pioche"))?"drop-shadow(0 2px 2px #0006)":"hue-rotate("+S.pick*55+"deg) drop-shadow(0 2px 2px #0006)";p.classList.remove("sw");void p.offsetWidth;p.classList.add("sw")}
  float((cr?"✦ -":"-")+Math.round(d*10)/10,cr?"#ffd23f":null);sfx.hit();
  if(blk.hp<=0)breakBlock();else updBar();
 }
@@ -382,7 +398,7 @@ function renderNow(){
  if(tab==="mine"){
   if(!$("#blk")){
    m.innerHTML=`<div class="card"><div class="plates"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts</span></div></div>
-   <div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">⛏️</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div></div>
+   <div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">${pkHTML()}</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div></div>
    <div class="mut" style="text-align:center">Touche le bloc pour frapper${lv("auto")?" · mineur auto : "+(lv("auto")*.25)+" coup/s":""}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} %</span>`).join("")}</div></div><div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips" id="inv"></div></div>`;
    $("#blk").onpointerdown=tap;paintBlock();
   }
@@ -454,7 +470,7 @@ function loopBody(t){
 load();if(S.theme)document.documentElement.dataset.theme=S.theme;
 S.depth=Math.min(S.depth,S.tier);
 offline();
-spawn();renderNav();render();
+spawn();renderNav();render();loadArt();
 setInterval(save,5000);
 addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save()}else{offline();hud();render(true)}});
 requestAnimationFrame(loop);
