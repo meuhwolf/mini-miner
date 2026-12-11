@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
-<path fill="#151622" d="M12 38 62 8 116 37 116 91 64 122 12 92Z"/><path fill="#887f91" d="M16 39 63 13 111 39 64 66Z"/><path fill="#5b5368" d="M16 42 64 69 64 116 16 89Z"/><path fill="#373448" d="M64 69 111 42 111 89 64 116Z"/>
-<path fill="#b9b2c2" d="m25 39 15-9 13 8-15 9Zm30-17 10-6 14 8-12 8Zm24 15 13-8 12 7-14 9ZM29 62l13-8 12 8-13 8Zm36 12 14-8 13 7-14 9Z"/>
-<path fill="#7c849c" d="m34 35 9-8 12 4 2 10-10 9-12-5Zm40 21 10-12 13 4 2 12-12 10-12-5Zm-24 31 10-13 13 3 3 13-12 10-12-5Z"/>
-<path fill="#cbd6e5" d="m37 34 6-6 7 3-2 7-6 5-6-3Zm40 22 7-8 7 3-2 8-7 5-6-3Zm-24 31 7-9 7 2 1 8-7 6-7-3Z"/>
-<path fill="#d87535" d="m30 42 7-5 6 4-5 7-7-1Zm48 25 8-6 6 4-6 8-7-1Zm-21 22 7-5 6 3-5 7-7-1Z"/><path fill="#ffb05b" d="m33 42 4-3 3 2-4 4Zm48 24 4-3 3 2-4 4Zm-21 22 4-3 3 2-4 4Z"/>
-<path fill="#302d3e" d="m16 42 48 27v8L16 50Zm48 27 47-27v8L64 77Z" opacity=".6"/></svg>
+<defs><linearGradient id="rock" x2="1" y2="1"><stop stop-color="#9b91a8"/><stop offset=".45" stop-color="#5a536b"/><stop offset="1" stop-color="#272637"/></linearGradient><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#f0f5ff"/><stop offset=".3" stop-color="#a9c2e0"/><stop offset=".65" stop-color="#627b9e"/><stop offset="1" stop-color="#29364c"/></linearGradient></defs>
+<path fill="#10111a" d="M12 43 31 19 63 9 98 21 117 47 112 91 78 117 39 112 12 87Z"/>
+<path fill="url(#rock)" stroke="#242231" stroke-width="4" d="m16 43 18-21 29-9 31 10 23 23-47 28Z"/><path fill="#655c70" stroke="#2a2637" stroke-width="3" d="m16 43 49 31-2 43-27-7-25-23Z"/><path fill="#363246" stroke="#242130" stroke-width="3" d="m65 74 47-28-3 44-46 27Z"/>
+<path fill="url(#metal)" stroke="#3b465b" stroke-width="4" d="m30 35 14-14 18 4 8 15-15 18-22-5Z"/><path fill="#f4f6ff" d="m35 33 10-10 10 3-11 12Z"/><path fill="#d87a45" d="m30 44 8-7 6 4-7 8Z"/>
+<path fill="url(#metal)" stroke="#3b465b" stroke-width="4" d="m72 65 18-17 18 7 3 18-18 17-21-9Z"/><path fill="#f5f8ff" d="m77 64 14-13 10 4-14 14Z"/><path fill="#d87540" d="m72 78 8-7 6 4-8 8Z"/>
+<path fill="url(#metal)" stroke="#3b465b" stroke-width="4" d="m43 83 13-14 17 5 4 16-14 13-19-7Z"/><path fill="#eaf3ff" d="m48 82 10-10 9 3-11 11Z"/><path fill="#ce6c38" d="m43 92 8-7 6 4-8 7Z"/>
+<path fill="#f7fbff" d="m64 16 8 2 7 5-12-2Zm34 12 7 5 3 8-11-8Z" opacity=".75"/><path fill="#242235" d="m16 43 49 30 47-27-1 8-46 29-49-31Z"/>
+</svg>
