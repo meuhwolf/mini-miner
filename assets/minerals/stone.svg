@@ -1,9 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
-<path fill="#171522" d="M12 38 62 8 116 37 116 91 64 122 12 92Z"/>
-<path fill="#8d8297" d="M16 39 63 13 111 39 64 66Z"/><path fill="#665b72" d="M16 42 64 69 64 116 16 89Z"/><path fill="#494354" d="M64 69 111 42 111 89 64 116Z"/>
-<path fill="#b9a8b7" d="m25 39 15-9 13 8-15 9Zm30-17 10-6 14 8-12 8Zm24 15 13-8 12 7-14 9ZM29 62l13-8 12 8-13 8Zm36 12 14-8 13 7-14 9Zm-31 16 12-8 12 7-13 9Z"/>
-<path fill="#756a80" d="m18 44 14 8-4 12-12-7Zm23 13 13 7-1 14-12-7Zm-8 25 14 8-1 15-13-8Zm35-8 12-7 12 7-13 8Zm19 12 15-9v14l-15 9Z"/>
-<path fill="#d4c0c6" d="m39 29 9-5 9 5-9 6Zm35 17 10-6 9 5-10 7Zm-40 28 8-5 8 5-8 6Z"/>
-<path fill="#342f40" d="m12 38 51 28 53-29v8L64 76 12 48Z" opacity=".55"/>
-<path fill="#e0c6c6" d="m16 39 47-26 8 4-46 27Z" opacity=".65"/>
+<defs><linearGradient id="top" x2="0.8" y2="1"><stop stop-color="#b6a9c7"/><stop offset=".48" stop-color="#796b8c"/><stop offset="1" stop-color="#40384f"/></linearGradient><linearGradient id="side" x2="1" y2="1"><stop stop-color="#74677e"/><stop offset="1" stop-color="#292636"/></linearGradient><filter id="g"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<path fill="#0b0b12" d="M12 43 31 19 63 9 98 21 117 47 112 91 78 117 39 112 12 87Z"/>
+<path fill="url(#top)" stroke="#292335" stroke-width="4" d="m16 43 18-21 29-9 31 10 18 23-47 28Z"/>
+<path fill="#675a78" stroke="#302a3d" stroke-width="3" d="m16 43 49 31-2 43-27-7-25-23Z"/>
+<path fill="url(#side)" stroke="#282333" stroke-width="3" d="m65 74 47-28-3 44-46 27Z"/>
+<path fill="#d2c1d0" d="m34 25 12-5 8 4-12 8Zm29-10 12 2 6 6-14-1Zm28 8 8 5 5 9-14-8Z"/>
+<path fill="#98869f" d="m21 45 12 7-5 12-11-8Zm25 15 13 8-2 14-13-8Zm-8 26 15 8-1 9-13-5Zm35-13 13-8 9 5-15 10Zm19 20 17-11-2 13-15 9Z"/>
+<path fill="#d8c9d4" d="m42 45 8-6 7 4-7 7Zm28-18 9-5 7 5-9 5Zm-7 50 9-5 8 5-10 7Zm-32 19 7-5 7 4-8 6Z"/>
+<path fill="#3a3047" d="m16 43 49 30 47-27-1 8-46 29-49-31Z"/>
+<path fill="#f3d9bd" opacity=".55" d="m34 25 12-5 8 4-12 8Zm29-10 12 2 6 6-14-1Z"/>
 </svg>
