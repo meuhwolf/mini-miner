@@ -266,7 +266,7 @@ const TX={};
 const BG=["linear-gradient(#27304a,#5a4658 55%,#2a2019)","linear-gradient(#2a2118,#15100c)","linear-gradient(#1c2a3a,#0e1620)","linear-gradient(#2a1f4a,#120c24)","linear-gradient(#0c3b40,#051c1f)","linear-gradient(#0c1030,#02030a)","linear-gradient(#5a1608,#140302)","linear-gradient(#2a0f3a,#05010a)"];
 function tex(id){
  const custom={stone:"stone",copper:"copper",coal:"coal",iron:"iron",crystal:"soul"};
- if(custom[id])return "assets/minerals/"+custom[id]+".svg";
+ if(custom[id])return "assets/minerals/"+custom[id]+".svg?v=2";
  if(TX[id])return TX[id];
  let s=0;for(const ch of id)s=(s*31+ch.charCodeAt(0))>>>0;
  const r=()=>(s=(s*1664525+1013904223)>>>0)/4294967296;
