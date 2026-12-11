@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" shape-rendering="crispEdges">
-<path fill="#17111a" d="M12 38 62 8 116 37 116 91 64 122 12 92Z"/>
-<path fill="#817080" d="M16 39 63 13 111 39 64 66Z"/><path fill="#554052" d="M16 42 64 69 64 116 16 89Z"/><path fill="#38283a" d="M64 69 111 42 111 89 64 116Z"/>
-<path fill="#b18b88" d="m25 39 15-9 13 8-15 9Zm30-17 10-6 14 8-12 8Zm24 15 13-8 12 7-14 9ZM29 62l13-8 12 8-13 8Zm36 12 14-8 13 7-14 9Z"/>
-<path fill="#b84c18" d="m34 34 8-8 9 5-2 12-10 5-8-6Zm40 22 9-9 10 5-1 13-10 5-9-6Zm-24 31 8-12 11 3 2 13-10 9-10-4Zm30-54 8-8 9 5-2 11-9 5-8-5Z"/>
-<path fill="#f27620" d="m37 34 6-6 5 4-2 7-6 3-5-3Zm40 22 6-6 5 4-2 7-6 3-5-3Zm-24 31 6-8 6 2 1 8-6 5-6-3Zm30-54 6-6 5 3-2 7-6 3-5-3Z"/>
-<path fill="#ffc15a" d="m39 31 4-3 3 3-4 3Zm40 22 4-4 3 3-4 4Zm-23 32 4-5 3 2-4 4Zm30-54 4-4 3 3-4 4Z"/>
-<path fill="#713018" d="m16 42 48 27v8L16 50Zm48 27 47-27v8L64 77Z" opacity=".6"/>
+<defs><linearGradient id="rock" x2="1" y2="1"><stop stop-color="#9a8190"/><stop offset=".48" stop-color="#59465c"/><stop offset="1" stop-color="#241d30"/></linearGradient><linearGradient id="ore" x2=".8" y2="1"><stop stop-color="#ffe18a"/><stop offset=".25" stop-color="#ff9b32"/><stop offset=".7" stop-color="#e34d13"/><stop offset="1" stop-color="#7f260f"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<path fill="#ff7624" opacity=".32" filter="url(#glow)" d="m29 37 15-17 19 4 9 18-15 19-25-5Zm44 32 19-18 17 9-1 25-20 15-20-10Z"/>
+<path fill="#100d17" d="M12 43 31 19 63 9 98 21 117 47 112 91 78 117 39 112 12 87Z"/>
+<path fill="url(#rock)" stroke="#241a2b" stroke-width="4" d="m16 43 18-21 29-9 31 10 23 23-47 28Z"/>
+<path fill="#655067" stroke="#2b2132" stroke-width="3" d="m16 43 49 31-2 43-27-7-25-23Z"/><path fill="#34283d" stroke="#241a2b" stroke-width="3" d="m65 74 47-28-3 44-46 27Z"/>
+<path fill="url(#ore)" stroke="#7d2a14" stroke-width="4" d="m31 35 13-13 18 3 8 14-15 19-22-5Z"/>
+<path fill="#ffbd50" d="m35 33 11-9 10 3-12 12Z"/><path fill="#fff0a0" d="m39 31 7-6 5 2-8 7Z"/>
+<path fill="url(#ore)" stroke="#7d2a14" stroke-width="4" d="m73 65 18-17 17 7 3 18-18 17-21-9Z"/>
+<path fill="#ffbd50" d="m78 65 14-13 9 4-14 13Z"/><path fill="#fff0a0" d="m82 63 9-8 5 2-10 9Z"/>
+<path fill="url(#ore)" stroke="#7d2a14" stroke-width="4" d="m44 83 12-13 17 4 4 16-14 13-19-7Z"/>
+<path fill="#ffb63f" d="m49 83 9-9 9 3-10 9Z"/><path fill="#fff0a0" d="m52 81 6-6 5 2-7 6Z"/>
+<path fill="#4a3041" d="m16 43 49 30 47-27-1 8-46 29-49-31Z"/>
 </svg>
