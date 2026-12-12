@@ -405,7 +405,7 @@ function breakBlock(){
  const b=$("#blk");if(b)b.classList.add("die");burst(o.c);sfx.brk(o.v);
  blk.hp=0;updBar();const nb=blk;
  setTimeout(()=>{if(blk===nb){spawn();render(true)}},250);
- blk={id:"x",hp:1e9,max:1e9,dead:1};blk=nb;nb.hp=1e9;nb.max=1e9;
+ blk=nb;nb.hp=1e9;nb.max=1e9;nb.deadAt=Date.now();
 }
 let tapAt=0;
 let tapLog=[],botUntil=0;
@@ -746,6 +746,7 @@ document.addEventListener("click",e=>{
 // ===== BOUCLE =====
 function loop(t){try{loopBody(t)}catch(e){console.error(e)}requestAnimationFrame(loop)}
 function loopBody(t){
+ if(!blk||(blk.hp>=1e8&&(!blk.deadAt||Date.now()-blk.deadAt>450))){spawn();if(tab==="mine")render(true)}
  const dt=Math.min(.25,(t-(last||t))/1000);last=t;S.stats.time=(S.stats.time||0)+dt;
  if(lv("auto")&&blk&&blk.hp<1e8){acc+=dt*.25*lv("auto");while(acc>=1){acc--;qt=1;hit(1);qt=0}}
  tickJob();if(t-lastUI>2000){lastUI=t;if(ctFill())hud();if(tab==="inv"&&invCat===2)render(true)}
@@ -759,6 +760,6 @@ spawn();renderNav();render();loadArt();initMusic();loadSfx();if("serviceWorker" 
 let _lt=0;document.addEventListener("touchend",ev=>{const n=Date.now();if(n-_lt<350&&ev.cancelable)ev.preventDefault();_lt=n},{passive:false});
 setInterval(save,5000);
 setInterval(()=>{try{const b=$("#bf");if(b)b.textContent=buffTxt();document.querySelectorAll("[data-pt]").forEach(e=>{const t=(S.buffs[e.dataset.pt]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()});document.querySelectorAll("[data-cd]").forEach(e=>{const t=(S.pcd[e.dataset.cd]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()})}catch(e){}},1000);
-addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();render(true);if(Date.now()-artLast>30000)loadArt(1)}});
+addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();if(!blk||blk.hp>=1e8)spawn();render(true);if(blk&&tab==="mine")paintBlock();if(Date.now()-artLast>30000)loadArt(1)}});
 requestAnimationFrame(loop);
 </script></body></html>
