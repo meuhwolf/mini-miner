@@ -278,7 +278,7 @@ const fmt=n=>n>=1e4?(n/1e3).toFixed(1)+"k":Math.floor(n);
 // ===== SAUVEGARDE =====
 function save(){if(!document.hidden)S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r));fix()}catch(e){}}
-function resetAll(){const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
+function resetAll(){backupNow("remise à zéro");const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
 function fix(){if(!S.buffs)S.buffs={};if(!S.pcd)S.pcd={};if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
@@ -332,8 +332,6 @@ function spawn(){
 function paintBlock(){
  const b=$("#blk");if(!b||!blk)return;const o=D.ores[blk.id],c=o.c;
  b.className="block";
- b.style.background=blk.id==="stone"?"radial-gradient(circle at 30% 30%,#a7acb5,#7b808a)":
- `radial-gradient(circle at 25% 30%,${c} 0 13%,transparent 14%),radial-gradient(circle at 72% 24%,${c} 0 10%,transparent 11%),radial-gradient(circle at 58% 68%,${c} 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,${c} 0 9%,transparent 10%),radial-gradient(circle at 82% 78%,${c} 0 8%,transparent 9%),#4b505b`;
  const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ga=blk.gold?(art("bloc-dore-"+blk.id)||art("bloc-dore")):null,ba=ga||art("bloc-"+blk.id);b.classList.toggle("art",!!ba);const bgv="url("+(ba||tex(blk.id))+") center/100% 100%";if(b.dataset.bg!==bgv){b.style.background=bgv;b.dataset.bg=bgv}b.classList.toggle("gold",!!blk.gold&&!ga);b.classList.toggle("goldart",!!ga);$("#bn").textContent=blk.gold?"✨ Pierre dorée · "+o.n:o.n;updBar();
 }
 let AC,qt=0;
@@ -462,10 +460,14 @@ function buyTier(){const t=D.tiers[S.tier+1];if(t&&S.tb>=TBLK[S.tier+1]&&pay(t.c
 function buyUp(k){const u=D.ups[k],l=lv(k);if(l<u.max&&u.t<=S.tier&&pay(u.cost(l))){S.up[k]=l+1;sfx.buy();render()}}
 function buyPres(k){const c=D.pres[k].cost(pl(k));if(pl(k)<D.pres[k].max&&S.souls>=c){S.souls-=c;S.pl[k]=pl(k)+1;render()}}
 function soulGain(){return Math.floor(Math.sqrt(S.run/400)*(1+.1*pl("soul"))*(1+.25*Math.max(0,S.tier-D.presTier)))}
+const BKEY="miniminer_v1_avant";
+function backupNow(why){try{localStorage.setItem(BKEY,JSON.stringify({t:Date.now(),why,s:S}))}catch(e){}}
+function undoBackup(){try{const b=JSON.parse(localStorage.getItem(BKEY));if(!b||!b.s)return;if(!confirm("Revenir à ta partie d’avant le "+b.why+" ?"))return;S=Object.assign(fresh(),b.s);fix();localStorage.removeItem(BKEY);save();selUp=null;spawn();renderNav();$("#m").innerHTML="";render();hud()}catch(e){}}
+const bkInfo=()=>{try{const b=JSON.parse(localStorage.getItem(BKEY));return b&&b.s&&Date.now()-b.t<7*86400000?b:null}catch(e){return null}};
 function doPrestige(){
  const g=soulGain();if(S.tier<D.presTier||g<1)return;
  if(!confirm("Prestige : +"+g+" pierres d’âme. Ressources, pioches, améliorations et profondeur seront réinitialisées. Continuer ?"))return;
- const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,fq:S.fq,theme:S.theme,snd:S.snd,vib:S.vib};
+ backupNow("prestige");const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,fq:S.fq,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
  S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
  spawn();save();render();
@@ -627,7 +629,7 @@ function renderNow(){
   checkRel();const own=REL.filter(r=>S.rel.own[r.id]).length;
   h+=presCats()+`<div class="card"><h3>Reliques</h3><div class="mut">Remplis l’objectif d’une relique pour pouvoir l’acheter avec tes pierres d’âme (<b>${S.souls}</b> disponibles). Une fois achetée, elle est à toi pour toujours, même après un prestige. Une seule relique peut être active à la fois, et tu peux en changer quand tu veux. Chacune a un point fort et un point faible.</div></div>`;
   for(const r of REL){const ok=S.rel.ok[r.id],own=S.rel.own[r.id],on=S.rel.act===r.id;
-   h+=`<div class="card${on?" ok":""}"><div class="row"><b>${r.i} ${r.n}</b><span class="mut">${on?"✔ Active":own?"Possédée":ok?"Objectif atteint":"Verrouillée"}</span></div><div style="margin-top:6px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div>${ok||own?"":`<div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`}<div style="margin-top:8px">${own?`<button class="b" data-ra="${r.id}">${on?"Désactiver":"Activer"}</button>`:`<button class="b" data-rb="${r.id}" ${ok&&S.souls>=r.cost?"":"disabled"}>${ok?r.cost+" pierres d’âme":"🔒 "+r.cost+" pierres d’âme"}</button>`}</div></div>`}
+   h+=`<div class="card${on?" ok":""}"><div class="row"><b>${r.i} ${r.n}</b><span class="mut">${on?"✔ Active":own?"Possédée":ok?"Objectif atteint":"Verrouillée"}</span></div><div style="margin-top:6px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div>${ok||own?"":`<div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`}<div style="margin-top:8px">${own?`<button class="b" data-rla="${r.id}">${on?"Désactiver":"Activer"}</button>`:`<button class="b" data-rlb="${r.id}" ${ok&&S.souls>=r.cost?"":"disabled"}>${ok?r.cost+" pierres d’âme":"🔒 "+r.cost+" pierres d’âme"}</button>`}</div></div>`}
  }
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
@@ -686,7 +688,7 @@ function renderNow(){
   }
  }
  if(tab==="pres"&&prCat===0){
-  h+=presCats();const g=soulGain(),ok=S.tier>=D.presTier&&g>=1;
+  h+=presCats();const _bk=bkInfo();if(_bk)h+=`<div class="card"><h3>Annuler le dernier ${_bk.why}</h3><div class="mut">Tu peux revenir à ta partie telle qu’elle était juste avant, pendant 7 jours.</div><div style="margin-top:8px"><button class="b" data-undo="1">Revenir en arrière</button></div></div>`;const g=soulGain(),ok=S.tier>=D.presTier&&g>=1;
   h+=`<div class="card"><h3>Prestige</h3><div class="mut">Pierres d’âme : <b>${S.souls}</b> · prestiges : ${S.prestiges}</div>`;
   h+=S.tier<D.presTier?`<div class="mut" style="margin-top:6px">🔒 Atteins le palier « ${D.tiers[D.presTier].n} » pour le débloquer.</div>`:`<div style="margin:8px 0">Gain actuel : <b>+${g}</b> pierres d’âme</div><div class="mut" style="margin-bottom:8px">Bonus de profondeur : <b>+${25*Math.max(0,S.tier-D.presTier)} %</b> (+25 % par palier au-delà de « ${D.tiers[D.presTier].n} »)</div><button class="b" data-pr="1" ${ok?"":"disabled"}>Faire un prestige</button>`;
   h+=`</div>`;
@@ -737,7 +739,7 @@ document.addEventListener("click",e=>{
  if(d.t){tab=d.t;renderNav();$("#m").innerHTML="";render();return}
  if(d.fc!==undefined){fCat=+d.fc;render();return}if(d.pb){brewPot(d.pb);return}if(d.fq){S.fq=d.fq==="max"?"max":+d.fq;save();render();return}if(d.f)startJob(d.f);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
  else if(d.t1)buyTier();else if(d.d!==undefined){S.depth=+d.d;spawn();render()}
- else if(d.ra)actRel(d.ra);else if(d.rb)buyRel(d.rb);else if(d.pr)doPrestige();else if(d.p)buyPres(d.p);
+ else if(d.undo)undoBackup();else if(d.rla)actRel(d.rla);else if(d.rlb)buyRel(d.rlb);else if(d.pr)doPrestige();else if(d.p)buyPres(d.p);
  else if(d.x){$("#ta").value=exp();$("#ta").select();$("#msg").textContent="Copie ce texte pour sauvegarder ta partie."}
  else if(d.i){const ok=imp($("#ta").value);if(!ok)$("#msg").textContent="Sauvegarde invalide.";else{tab="mine";renderNav();$("#m").innerHTML="";render()}}
  else if(d.sn){S.snd=S.snd?0:1;render();beep(520,.1,"triangle",.06)}else if(d.vb){S.vib=S.vib?0:1;render();vib(40)}else if(d.th){S.theme=S.theme==="light"?"dark":"light";document.documentElement.dataset.theme=S.theme}
