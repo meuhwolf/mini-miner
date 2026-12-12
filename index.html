@@ -224,7 +224,7 @@ soul:{n:"Chasseur d’âmes",d:"+15 % de pierres d’âme",cost:l=>4+4*l}},
 presTier:3,cap:100};
 const all=Object.assign({},D.ores,D.ingots);
 const KEY="miniminer_v1";
-const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,mn:{},coins:0,mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
+const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
 let S=fresh(),blk=null,last=0,acc=0,tab="mine";
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const have=k=>S.res[k]||0, lv=k=>S.up[k]||0, pl=k=>S.pl[k]||0;
@@ -238,7 +238,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh
 function resetAll(){const keep={theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(!S.mn)S.mn={};if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+function fix(){if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
@@ -336,7 +336,7 @@ function tap(){const cd=300*Math.pow(.92,lv("speed"));const n=performance.now();
 const OFF_RATE=.5,OFF_MAX=8*3600; // le mineur auto rapporte 50 % de son rythme normal, pendant 8 h maximum
 function offline(){
  const now=Date.now(),el=Math.min(OFF_MAX,(now-(S.seen||now))/1000);S.seen=now;
- const mg=el>=30?offMiners(el):{};if((!lv("auto")||el<30)&&!Object.keys(mg).length)return;
+ if(!lv("auto")||el<30)return;
  let budget=el*.25*lv("auto")*OFF_RATE*dmg()*(.5+.05*lv("autod")),n=0;const gain={};
  const pool=[];let tot=0;const luck=1+.1*lv("luck");
  for(const id in D.ores){const o=D.ores[id];if(o.t<=S.depth){const w=o.w*(o.w<15?luck:1);pool.push([id,w]);tot+=w}}
@@ -346,7 +346,6 @@ function offline(){
   const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*(1+.1*lv("yield"))*(1+.1*pl("yield"))*(1+.01*nAch())));
   const add=Math.min(q,Math.max(0,cap()-have(id)));if(!add)continue;
   S.res[id]=have(id)+add;S.run+=add*o.v;gain[id]=(gain[id]||0)+add}
- for(const k in mg)gain[k]=(gain[k]||0)+mg[k];
  const ks=Object.keys(gain);if(!ks.length)return;
  const h=Math.floor(el/3600),mn=Math.floor(el%3600/60);
  const a=document.createElement("div");a.id="away";
@@ -387,7 +386,7 @@ const TABS=[["mine","Mine","⛰️"],["inv","Sac","🎒"],["forge","Forge","🔥
 const dust=()=>Array.from({length:14},(_,i)=>`<i class="dust" style="left:${(i*37+8)%96}%;animation-delay:${-(i*1.7)}s;animation-duration:${7+(i%5)*2}s"></i>`).join("");
 function renderNav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" data-t="${t[0]}"><span class="ic">${t[0]==="inv"&&art("icone-inventaire")?`<img src="${art("icone-inventaire")}" alt="" style="width:28px;height:28px">`:t[2]}</span>${t[1]}</button>`).join("")}
 let lastSoft=0,softT=0;
-let selUp=null,resetArm=0;const UI={speed:"⚡",yield:"💎",store:"📦",auto:"🤖",forge:"🔥",luck:"🍀",crit:"💥",pow:"💪",autod:"🛠️",eco:"♻️",slots:"🏭"};const CAT={speed:0,yield:0,pow:0,crit:0,luck:0,store:0,auto:1,autod:1,forge:2,eco:2,slots:2},CATN=["Minage","Mineurs","Forge","Pioche","Paliers"];let upCat=0;
+let selUp=null,resetArm=0;const UI={speed:"⚡",yield:"💎",store:"📦",auto:"🤖",forge:"🔥",luck:"🍀",crit:"💥",pow:"💪",autod:"🛠️",eco:"♻️",slots:"🏭"};const CAT={speed:0,yield:0,pow:0,crit:0,luck:0,store:0,auto:1,autod:1,forge:2,eco:2,slots:2},CATN=["Minage","Mineur","Forge","Pioche","Paliers"];let upCat=0;
 function render(soft){
  // Rafraîchissement « doux » (déclenché par le minage) : ne touche pas à l'onglet en cours d'usage
  if(soft&&tab!=="mine"){
@@ -450,25 +449,10 @@ function MB(l,b,k){const o=D.ores[k],m=1+.35*o.t,r={};for(const [x,a,p] of b[Mat
 const MFB=[[["ing_copper",2,2],["@",8,4]],[["ing_iron",3,1],["@",20,5]],[["ing_gold",3,1],["quartz",3,1]],[["ing_steel",3,1],["amethyst",3,1]]];
 const MCB=[[["coal",10,6],["@",8,4]],[["crystal",3,1],["ing_iron",2,1]],[["ing_gold",2,1],["quartz",3,1]],[["ing_steel",2,1],["ruby",1,1]]];
 function mHire(k){const t=D.ores[k].t,c={},add=(x,n)=>{c[x]=(c[x]||0)+n};add("stone",40+30*t);add(k,12);if(t>=1)add("ing_copper",3+3*t);if(t>=2)add("ing_iron",2*t);if(t>=3)add("ing_gold",t);if(t>=5)add("ing_steel",t);return c}
-function mStats(k){const o=D.ores[k],m=S.mn[k],hp=o.hp*(1+.4*o.t),force=hp/6*(1+.2*m.f)*(1+.1*pl("dmg"))*(1+.01*nAch()),cps=.25+.05*m.c,q=(o.q[0]+o.q[1])/2*(1+.1*lv("yield"))*(1+.1*pl("yield"))*(1+.01*nAch());
- return{force,cps,rate:cps*force/hp*q/(1+o.v/10)}}
-function minersTick(dt){for(const k in S.mn){const m=S.mn[k];m.a=(m.a||0)+mStats(k).rate*dt;const n=Math.floor(m.a);if(n<1)continue;m.a-=n;const add=Math.min(n,Math.max(0,cap()-have(k)));if(add){S.res[k]=have(k)+add;S.run+=add*D.ores[k].v}else m.a=0}}
-function offMiners(el){const g={};for(const k in S.mn){const add=Math.min(Math.floor(mStats(k).rate*el*OFF_RATE),Math.max(0,cap()-have(k)));if(add>0){S.res[k]=have(k)+add;S.run+=add*D.ores[k].v;g[k]=add}}return g}
-function mBuy(kind,k){const m=S.mn[k];let c;
- if(kind==="h"){if(m)return;c=mHire(k);if(!pay(c))return;S.mn[k]={f:0,c:0,a:0}}
- else if(kind==="f"){if(!m||m.f>=MN_F)return;c=MB(m.f,MFB,k);if(!pay(c))return;m.f++}
- else{if(!m||m.c>=MN_C)return;c=MB(m.c,MCB,k);if(!pay(c))return;m.c++}
- sfx.buy();save();render()}
-function minersHTML(){const nf=x=>Math.round(x*10)/10;
- let h=`<h3 style="margin:14px 2px 4px">Mineurs spécialisés</h3><div class="mut" style="margin:0 2px 8px">Chaque mineur casse seul des blocs d’un seul minerai. Plus il est précieux, plus il est lent.</div>`;
- const L=Object.keys(D.ores).filter(k=>D.ores[k].t<=S.tier).sort((a,b)=>(S.mn[b]?1:0)-(S.mn[a]?1:0));
- for(const k of L){const o=D.ores[k],m=S.mn[k];
-  if(!m){const c=mHire(k);h+=`<div class="card"><div class="row"><b>Mineur de ${o.n}</b><span class="mut">à engager</span></div>${costH(c)}<div style="margin-top:8px"><button class="b" data-mh="${k}" ${canPay(c)?"":"disabled"}>Engager</button></div></div>`;continue}
-  const s=mStats(k),cf=m.f<MN_F?MB(m.f,MFB,k):null,cc=m.c<MN_C?MB(m.c,MCB,k):null;
-  h+=`<div class="card"><div class="row"><b>Mineur de ${o.n}</b><b>≈ ${nf(s.rate*60)} / min</b></div><div class="mut">Force ${nf(s.force)} · ${nf(s.cps)} coup/s</div>`+
-  `<div style="margin-top:10px"><div class="row"><span>Force</span><span class="mut">niv. ${m.f}/${MN_F}</span></div>${cf?costH(cf)+`<div style="margin-top:6px"><button class="b" data-mf="${k}" ${canPay(cf)?"":"disabled"}>Améliorer la force</button></div>`:`<div class="mut">Niveau max</div>`}</div>`+
-  `<div style="margin-top:10px"><div class="row"><span>Cadence</span><span class="mut">niv. ${m.c}/${MN_C}</span></div>${cc?costH(cc)+`<div style="margin-top:6px"><button class="b" data-mk="${k}" ${canPay(cc)?"":"disabled"}>Améliorer la cadence</button></div>`:`<div class="mut">Niveau max</div>`}</div></div>`}
- return h}
+function refundMiners(){if(!S.mn||!Object.keys(S.mn).length)return;
+ for(const k in S.mn){const m=S.mn[k],cs=[mHire(k)];for(let l=0;l<m.f;l++)cs.push(MB(l,MFB,k));for(let l=0;l<m.c;l++)cs.push(MB(l,MCB,k));
+  cs.forEach(c=>{for(const x in c)S.res[x]=have(x)+(x.startsWith("ing_")?c[x]:Math.min(c[x],Math.max(0,cap()-have(x))))})}
+ S.mn={}}
 const _vm={};
 function val(k){if(D.ores[k])return D.ores[k].v;if(_vm[k])return _vm[k];const r=D.recipes[k];let t=0;for(const c in r.cost)t+=val(c)*r.cost[c];return _vm[k]=t/r.out*1.2}
 const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(S.sk[k]||0))*10)/10),buyP=k=>Math.ceil(val(k)*3*(1+.05*(S.mk[k]||0)));
@@ -532,7 +516,6 @@ function renderNow(){
    h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?"🔒":UI[k]}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
    (lock?`<span class="mut">Palier « ${D.tiers[u.t].n} »</span>`:mx?`<span class="mut">Niveau max</span>`:costH(c))+`</button>`}
   h+=`</div>`;
-  if(upCat===1)h+=minersHTML();
   if(upCat===3){const p=D.picks[S.pick],n=D.picks[S.pick+1];
    h+=`<div class="card"><h3>${p.n}</h3><div class="mut">${p.d} dégâts de base · niveau ${S.pick+1}/${D.picks.length}</div></div>`;
    h+=n?`<div class="card"><div class="row"><b>${n.n}</b><span class="mut">${n.d} dégâts</span></div>${costH(n.cost)}<div style="margin-top:8px"><button class="b" data-pk="1" ${canPay(n.cost)?"":"disabled"}>Fabriquer</button></div></div>`:`<div class="card mut">Pioche maximale atteinte.</div>`}
@@ -568,9 +551,6 @@ document.addEventListener("click",e=>{
  if(d.sv){S.svol=Math.min(1,Math.max(0,Math.round((S.svol+.1*+d.sv)*10)/10));save();render();sfx.buy();return}
  if(d.mu){S.mus=S.mus?0:1;if(S.mus)startMus();else if(MUS)MUS.pause();save();render();return}
  if(d.mv){S.mvol=Math.min(1,Math.max(0,Math.round((S.mvol+.1*+d.mv)*10)/10));if(MUS)MUS.volume=S.mvol;save();render();return}
- if(d.mh){mBuy("h",d.mh);return}
- if(d.mf){mBuy("f",d.mf);return}
- if(d.mk){mBuy("c",d.mk);return}
  if(d.ic!==undefined){invCat=+d.ic;render();return}
  if(d.mm!==undefined){mkMode=+d.mm;render();return}
  if(d.ms){const[a,b]=d.ms.split(":");sell(a,b);return}
@@ -595,7 +575,7 @@ function loop(t){try{loopBody(t)}catch(e){console.error(e)}requestAnimationFrame
 function loopBody(t){
  const dt=Math.min(.25,(t-(last||t))/1000);last=t;S.stats.time=(S.stats.time||0)+dt;
  if(lv("auto")&&blk&&blk.hp<1e8){acc+=dt*.25*lv("auto");while(acc>=1){acc--;qt=1;hit(1);qt=0}}
- tickJob();minersTick(dt);if(Object.keys(S.mn).length&&["up","inv","quest"].includes(tab)&&t-lastUI>2000){lastUI=t;render(true)}
+ tickJob();
  if(tab==="forge")S.jobs.forEach((j,i)=>{const jp=$("#jp"+i);if(jp)jp.style.width=Math.min(100,100-(j.end-Date.now())/dur(j.id)*100)+"%"});
 }
 load();if(S.theme)document.documentElement.dataset.theme=S.theme;
