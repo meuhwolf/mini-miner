@@ -235,10 +235,10 @@ const fmt=n=>n>=1e4?(n/1e3).toFixed(1)+"k":Math.floor(n);
 // ===== SAUVEGARDE =====
 function save(){if(!document.hidden)S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r));fix()}catch(e){}}
-function resetAll(){const keep={theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol};try{localStorage.removeItem(KEY)}catch(e){}
+function resetAll(){const keep={theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(!S.mn)S.mn={};if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+function fix(){if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(!S.mn)S.mn={};if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
@@ -260,14 +260,14 @@ function paintBlock(){
  const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ba=art("bloc-"+blk.id);b.classList.toggle("art",!!ba);b.style.background="url("+(ba||tex(blk.id))+") center/100% 100%";$("#bn").textContent=o.n;updBar();
 }
 let AC,qt=0;
-function beep(f,d,type,vol,slide){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function beep(f,d,type,vol,slide){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime((vol||.05)*((S.svol==null?.6:S.svol)/.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function vib(p){if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 const sfx={
-hit(){const f=150+S.depth*25+Math.random()*50;beep(f,.07,"square",qt?.012:.04,f/2);if(!qt)vib(10)},
-brk(v){beep(260,.09,"triangle",.07,130);if(v>=20)setTimeout(()=>{beep(880,.12,"sine",.06);setTimeout(()=>beep(1320,.18,"sine",.05),90)},80);if(!qt)vib(v>=20?[25,40,25]:25)},
-buy(){beep(520,.09,"triangle",.06);setTimeout(()=>beep(780,.14,"triangle",.06),90);vib(20)},
-up(){[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.06),i*110));vib([30,40,30,40,60])},
-ding(){beep(1040,.25,"sine",.06);vib(40)},
+hit(){if(playSfx("coup",qt?.3:1)){if(!qt)vib(10);return}const f=150+S.depth*25+Math.random()*50;beep(f,.07,"square",qt?.012:.04,f/2);if(!qt)vib(10)},
+brk(v){if(playSfx("casse",qt?.5:1))return;beep(260,.09,"triangle",.07,130);if(v>=20)setTimeout(()=>{beep(880,.12,"sine",.06);setTimeout(()=>beep(1320,.18,"sine",.05),90)},80);if(!qt)vib(v>=20?[25,40,25]:25)},
+buy(){if(playSfx("achat"))return;beep(520,.09,"triangle",.06);setTimeout(()=>beep(780,.14,"triangle",.06),90);vib(20)},
+up(){if(playSfx("succes"))return;[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle",.06),i*110));vib([30,40,30,40,60])},
+ding(){if(playSfx("lingot"))return;beep(1040,.25,"sine",.06);vib(40)},
 pres(){beep(120,.8,"sawtooth",.05,900);vib([50,50,100])}};
 const TX={};
 const BG=["linear-gradient(#27304a,#5a4658 55%,#2a2019)","linear-gradient(#2a2118,#15100c)","linear-gradient(#1c2a3a,#0e1620)","linear-gradient(#2a1f4a,#120c24)","linear-gradient(#0c3b40,#051c1f)","linear-gradient(#0c1030,#02030a)","linear-gradient(#5a1608,#140302)","linear-gradient(#2a0f3a,#05010a)"];
@@ -374,7 +374,7 @@ function soulGain(){return Math.floor(Math.sqrt(S.run/40)*(1+.15*pl("soul"))*(1+
 function doPrestige(){
  const g=soulGain();if(S.tier<D.presTier||g<1)return;
  if(!confirm("Prestige : +"+g+" pierres d’âme. Ressources, pioches, améliorations et profondeur seront réinitialisées. Continuer ?"))return;
- const keep={mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,theme:S.theme,snd:S.snd,vib:S.vib};
+ const keep={svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
  S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
  spawn();save();render();
@@ -438,6 +438,9 @@ function checkAch(){const nw=ACH.filter(a=>!S.ach[a.id]&&a.cur()>=a.t);if(!nw.le
  toast(nw.length===1?"🏆 Succès : "+nw[0].txt:"🏆 "+nw.length+" succès débloqués")}
 let qCat=0,setCat=0,invCat=0,mkMode=0,lastUI=0;
 // ===== MUSIQUE (fichier audio/musique.mp3 à côté du jeu) =====
+const SFXF={};
+function loadSfx(){if(!/^https?:$/.test(location.protocol))return;["coup","casse","achat","succes","lingot"].forEach(n=>{const a=new Audio();a.preload="auto";a.oncanplaythrough=()=>{a.ok=1};a.onerror=()=>{a.bad=1};a.src="audio/"+n+".mp3";SFXF[n]=a})}
+function playSfx(n,f){const a=SFXF[n];if(!a||!a.ok||!S.snd)return false;try{const c=a.cloneNode();c.volume=Math.min(1,(S.svol==null?.6:S.svol)*(f||1));c.play().catch(()=>{})}catch(e){}return true}
 let MUS=null;
 function initMusic(){if(!/^https?:$/.test(location.protocol))return;MUS=new Audio("audio/musique.mp3");MUS.loop=true;MUS.volume=S.mvol;MUS.onerror=()=>{MUS.bad=1};
  document.addEventListener("pointerdown",startMus)}
@@ -546,10 +549,12 @@ function renderNow(){
   h+=S.tier<D.presTier?`<div class="mut" style="margin-top:6px">🔒 Atteins le palier « ${D.tiers[D.presTier].n} » pour le débloquer.</div>`:`<div style="margin:8px 0">Gain actuel : <b>+${g}</b> pierres d’âme</div><div class="mut" style="margin-bottom:8px">Bonus de profondeur : <b>+${25*Math.max(0,S.tier-D.presTier)} %</b> (+25 % par palier au-delà de « ${D.tiers[D.presTier].n} »)</div><button class="b" data-pr="1" ${ok?"":"disabled"}>Faire un prestige</button>`;
   h+=`</div>`;
   if(S.prestiges>0||S.souls>0)for(const k in D.pres){const u=D.pres[k],c=u.cost(pl(k));h+=`<div class="card"><div class="row"><b>${u.n}</b><span class="mut">niv. ${pl(k)}</span></div><div class="mut">${u.d}</div><div style="margin-top:8px"><button class="b" data-p="${k}" ${S.souls>=c?"":"disabled"}>${c} pierres d’âme</button></div></div>`}
-  h+=`<div class="card"><h3>Sauvegarde</h3><div class="mut">Sauvegarde automatique toutes les 5 s.</div><textarea id="ta" placeholder="Colle ici une sauvegarde à importer"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="b" data-x="1">Exporter</button><button class="b" data-i="1">Importer</button><button class="b" data-sn="1" style="background:var(--mut)">Son : ${S.snd?"oui":"non"}</button><button class="b" data-vb="1" style="background:var(--mut)">Vibration : ${S.vib?"oui":"non"}</button><button class="b" data-th="1" style="background:var(--mut)">Thème</button></div><div class="mut" id="msg" style="margin-top:6px"></div></div>`;
+  h+=`<div class="card"><h3>Sauvegarde</h3><div class="mut">Sauvegarde automatique toutes les 5 s.</div><textarea id="ta" placeholder="Colle ici une sauvegarde à importer"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="b" data-x="1">Exporter</button><button class="b" data-i="1">Importer</button><button class="b" data-vb="1" style="background:var(--mut)">Vibration : ${S.vib?"oui":"non"}</button><button class="b" data-th="1" style="background:var(--mut)">Thème</button></div><div class="mut" id="msg" style="margin-top:6px"></div></div>`;
   const web=/^https?:$/.test(location.protocol),nA=Object.keys(ART);
   h+=`<div class="card"><h3>Images personnalisées</h3><div class="mut">${web?(nA.length?`${nA.length} trouvée(s) : ${nA.join(", ")}`:"Aucune image trouvée dans le dossier images/."):"Désactivées : ouvre le jeu depuis son lien en ligne (GitHub Pages) pour les voir."}</div>${web?`<div style="margin-top:8px"><button class="b" data-ra="1">Recharger les images</button></div><details style="margin-top:8px"><summary class="mut">Voir tous les noms de fichiers</summary><div class="mut" style="font-family:monospace;font-size:11px;line-height:1.6;word-break:break-all">${ART_ALL.map(n=>(ART[n]?"✅ ":"▫️ ")+n+".png").join("<br>")}</div></details>`:""}</div>`;
   h+=`<div class="card"><h3>Musique</h3><div class="mut">${!MUS?"Disponible quand le jeu est ouvert depuis son lien en ligne.":MUS.bad?"Fichier introuvable : mets musique.mp3 dans un dossier audio/ à côté du jeu.":"Fichier trouvé."}</div><div class="chips" style="margin-top:8px"><button class="b" data-mu="1">${S.mus?"Musique : activée":"Musique : coupée"}</button><button class="b" data-mv="-1">−</button><span class="chip">Volume ${Math.round(S.mvol*100)} %</span><button class="b" data-mv="1">+</button></div></div>`;
+  const sf=Object.keys(SFXF).filter(k=>SFXF[k].ok);
+  h+=`<div class="card"><h3>Effets sonores</h3><div class="mut">${!MUS&&!Object.keys(SFXF).length?"Sons personnalisés disponibles quand le jeu est ouvert depuis son lien en ligne.":sf.length?"Sons personnalisés trouvés : "+sf.join(", ")+".":"Sons du jeu par défaut. Tu peux les remplacer avec audio/coup.mp3, casse.mp3, achat.mp3, succes.mp3, lingot.mp3."}</div><div class="chips" style="margin-top:8px"><button class="b" data-sn="1">${S.snd?"Effets : activés":"Effets : coupés"}</button><button class="b" data-sv="-1">−</button><span class="chip">Volume ${Math.round(S.svol*100)} %</span><button class="b" data-sv="1">+</button></div></div>`;
   const arm=Date.now()-resetArm<5000;
   h+=`<div class="card"><h3>Zone de test</h3><div class="mut">Efface toute la progression (ressources, améliorations, prestige). Les réglages son, vibration et thème sont gardés.</div><div style="margin-top:8px"><button class="b bad" data-rs="1">${arm?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div></div>`;
  }
@@ -560,6 +565,7 @@ document.addEventListener("click",e=>{
  if(d.rs){if(Date.now()-resetArm<5000){resetAll();return}resetArm=Date.now();setTimeout(()=>{if(tab==="set")render()},5100);render();return}
  if(d.iv){openInv();return}
  if(d.ivx){const a=$("#invm");if(a)a.remove();return}
+ if(d.sv){S.svol=Math.min(1,Math.max(0,Math.round((S.svol+.1*+d.sv)*10)/10));save();render();sfx.buy();return}
  if(d.mu){S.mus=S.mus?0:1;if(S.mus)startMus();else if(MUS)MUS.pause();save();render();return}
  if(d.mv){S.mvol=Math.min(1,Math.max(0,Math.round((S.mvol+.1*+d.mv)*10)/10));if(MUS)MUS.volume=S.mvol;save();render();return}
  if(d.mh){mBuy("h",d.mh);return}
@@ -595,7 +601,7 @@ function loopBody(t){
 load();if(S.theme)document.documentElement.dataset.theme=S.theme;
 S.depth=Math.min(S.depth,S.tier);
 offline();
-spawn();renderNav();render();loadArt();initMusic();
+spawn();renderNav();render();loadArt();initMusic();loadSfx();
 setInterval(save,5000);
 addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();render(true);if(Date.now()-artLast>30000)loadArt(1)}});
 requestAnimationFrame(loop);
