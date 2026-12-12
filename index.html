@@ -2,6 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mini Miner</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07080c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini Miner">
 <style>
 :root{--bg:#0e1015;--card:#171a22;--card2:#1d212b;--tx:#e9ecf3;--mut:#8b93a6;--ac:#f0a030;--ac2:#c26a12;--bd:#2a2f3c;--ok:#3fbf7f;--no:#e0524a;--bgimg:radial-gradient(120% 55% at 50% 0%,#222a3d 0,transparent 70%);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#ece7df;--card:#fff;--card2:#f6f2ec;--tx:#1f2430;--mut:#7a8090;--bd:#ddd6cb;--bgimg:none;color-scheme:light}
@@ -656,7 +657,7 @@ function loopBody(t){
 load();if(S.theme)document.documentElement.dataset.theme=S.theme;if(!S.tuto)setTimeout(()=>tutoShow(0),700);
 S.depth=Math.min(S.depth,S.tier);
 offline();
-spawn();renderNav();render();loadArt();initMusic();loadSfx();
+spawn();renderNav();render();loadArt();initMusic();loadSfx();if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 setInterval(save,5000);
 addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();render(true);if(Date.now()-artLast>30000)loadArt(1)}});
 requestAnimationFrame(loop);
