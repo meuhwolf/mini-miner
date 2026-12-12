@@ -102,8 +102,8 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 - [x] `pioche-1.png` : Pioche de cuivre
 - [x] `pioche-2.png` : Pioche de fer
 - [x] `pioche-3.png` : Pioche en or et cristal
-- [ ] `pioche-4.png` : Pioche d’améthyste
-- [ ] `pioche-5.png` : Pioche de diamant
+- [x] `pioche-4.png` : Pioche d’améthyste
+- [x] `pioche-5.png` : Pioche de diamant
 - [ ] `pioche-6.png` : Pioche d’obsidienne
 - [ ] `pioche-7.png` : Pioche de mithril
 - [ ] `pioche-8.png` : Pioche stellaire
