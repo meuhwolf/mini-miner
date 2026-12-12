@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mini Miner</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07080c"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mini Miner">
 <style>
 :root{--bg:#0e1015;--card:#171a22;--card2:#1d212b;--tx:#e9ecf3;--mut:#8b93a6;--ac:#f0a030;--ac2:#c26a12;--bd:#2a2f3c;--ok:#3fbf7f;--no:#e0524a;--bgimg:radial-gradient(120% 55% at 50% 0%,#222a3d 0,transparent 70%);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#ece7df;--card:#fff;--card2:#f6f2ec;--tx:#1f2430;--mut:#7a8090;--bd:#ddd6cb;--bgimg:none;color-scheme:light}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
 html{background:var(--bg)}
 body{background:var(--bgimg) no-repeat,var(--bg);color:var(--tx);font:15px system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;max-width:560px;margin:0 auto;user-select:none}
 main{flex:1;overflow-y:auto;padding:12px 12px 14px;scrollbar-width:none}
@@ -25,6 +25,7 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .mut{color:var(--mut);font-size:13px}
 .tn{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.invl .invr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:2px 10px;padding:9px 0;border-top:1px solid #ffffff12}.invl .invr:first-of-type{border-top:0}.invr .dot{width:30px;height:30px;border-radius:7px}.invr .nm{font-size:16px}.invr .qt{font-size:17px;font-weight:700;text-align:right}.invr .qt small{font-size:12px;font-weight:400;opacity:.65}.invr .tp{grid-column:2/4;height:5px;margin:0}.invr.full .qt{color:#cfa5ff}.invr.zero{opacity:.45}
 .chip{display:inline-flex;align-items:center;gap:5px;background:#0003;border:1px solid var(--bd);border-radius:20px;padding:3px 9px 3px 5px;font-size:13px}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
@@ -153,7 +154,7 @@ button.b.bad{background:linear-gradient(180deg,#e8705c,#a02a1c 60%,#7a1d12);bord
 .block.art{image-rendering:auto;box-shadow:none;border-radius:0;filter:drop-shadow(0 14px 12px #000b) drop-shadow(0 0 16px var(--glow,#0000)) brightness(calc(1 - var(--cr,0)*.4)) saturate(calc(1 - var(--cr,0)*.35))}
 .block.art::after{display:none}.art-icons .dot{image-rendering:auto}.pick img{width:62px;height:auto;display:block}
 main:has(>.mc){display:flex;flex-direction:column}.mc{padding:0!important;overflow:hidden;flex:1;min-height:380px;margin-bottom:0}.mc::before{display:none!important}.mc .stage{border-radius:0;border:0;aspect-ratio:auto;height:100%;min-height:380px;justify-content:center;padding:0;box-shadow:none}
-.q.ok{border-color:#6fe39b!important;box-shadow:0 0 14px #3fbf7f66,inset 0 0 18px #000b!important}nav button.ping::after{content:"";position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}
+.q.ok{border-color:#6fe39b!important;box-shadow:0 0 14px #3fbf7f66,inset 0 0 18px #000b!important}.cat{position:relative}.cat.ping::after{content:"";position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}nav button.ping::after{content:"";position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}
 .mk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px!important}.mkb{margin-left:auto;display:flex;gap:6px}.mk .b{padding:6px 12px;font-size:12px;min-width:0}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-160%);transition:transform .35s;background:linear-gradient(#5e4014,#2a1c08);border:2px solid #e6ad45;color:#ffe3a6;padding:10px 16px;border-radius:12px;z-index:60;font:700 13px Georgia,serif;box-shadow:0 0 18px #f5a83a66;max-width:90vw;text-align:center;pointer-events:none}#toast.on{transform:translate(-50%,0)}
 .zone{color:#120a02}.zone small{opacity:1;font-weight:700;color:#2a1a08}.zone b{color:#0c0601}.zone span{opacity:1;font:700 13px system-ui;color:#0c0601}
@@ -620,7 +621,7 @@ function renderNow(){
  }
  if(tab==="quest"){
   const QN=["Minage","Fabrication","Progression","Succès"];
-  h+=`<div class="cats">${QN.map((n,i)=>`<button class="cat${i===qCat?" on":""}" data-qc="${i}">${n}${QCH.some(c=>c.cat===i&&c.vis()&&qDone(c))?" •":""}</button>`).join("")}</div>`;
+  h+=`<div class="cats">${QN.map((n,i)=>`<button class="cat${i===qCat?" on":""}${QCH.some(c=>c.cat===i&&c.vis()&&qDone(c))?" ping":""}" data-qc="${i}">${n}</button>`).join("")}</div>`;
   if(qCat===3){const todo=ACH.filter(a=>!S.ach[a.id]).sort((a,b)=>Math.min(1,b.cur()/b.t)-Math.min(1,a.cur()/a.t)),done=ACH.filter(a=>S.ach[a.id]);
    h+=`<div class="card"><div class="row"><b>🏆 ${done.length} / ${ACH.length} succès</b><span class="mut">+${done.length} % dégâts et ressources</span></div></div>`;
    h+=todo.slice(0,12).map(a=>{const cu=Math.min(a.cur(),a.t);return `<div class="card"><b>${a.txt}</b><div class="tp" style="margin:6px 0"><i style="width:${cu/a.t*100}%"></i></div><div class="mut">${fmt(cu)} / ${fmt(a.t)}</div></div>`}).join("")+(todo.length>12?`<div class="mut" style="text-align:center">… et ${todo.length-12} autres à débloquer</div>`:"");
@@ -631,7 +632,11 @@ function renderNow(){
  }
  if(tab==="inv"){
   h+=`<div class="cats">${["Inventaire","Marché","Contrats"].map((n,i)=>`<button class="cat${i===invCat?" on":""}" data-ic="${i}">${n}</button>`).join("")}</div>`;
-  if(invCat===0)h+=`<div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips">${Object.keys(all).filter(k=>have(k)>0||(D.ores[k]&&D.ores[k].t<=S.tier)).map(k=>chip(k)).join("")}</div></div>`;
+  if(invCat===0){const ks=Object.keys(all).filter(k=>have(k)>0||(D.ores[k]&&D.ores[k].t<=S.tier));
+   const G=[["Ressources de base",ks.filter(k=>["stone","copper","coal","iron","gold"].includes(k))],["Gemmes et minerais rares",ks.filter(k=>D.ores[k]&&!["stone","copper","coal","iron","gold"].includes(k))],["Lingots et alliages",ks.filter(k=>D.ingots[k])]];
+   h+=`<div class="card"><h3>Inventaire</h3><div class="mut">Chaque minerai est limité à ${cap()}. Les lingots n’ont pas de limite.</div></div>`;
+   for(const [t,L] of G){if(!L.length)continue;
+    h+=`<div class="card invl"><h3>${t}</h3>${L.map(k=>{const o=D.ores[k],n=have(k),full=o&&n>=cap();return `<div class="invr${full?" full":""}${n?"":" zero"}"><i class="dot" style="background:url(${tex(k)}) center/cover"></i><span class="nm">${all[k].n}</span><span class="qt">${fmt(n)}${o?` <small>/ ${cap()}</small>`:""}</span>${o?`<div class="tp"><i style="width:${Math.min(100,n/cap()*100)}%"></i></div>`:""}</div>`}).join("")}</div>`}}
   else if(invCat===2){ctFill();const lv=ctLvl(),now=Date.now();
    h+=`<div class="card"><div class="row"><b>📜 Réputation niv. ${lv}/10</b><span class="mut">🪙 ${fmt(S.coins||0)}</span></div><div class="tp" style="margin:6px 0"><i style="width:${lv>=10?100:(S.ctDone%5)*20}%"></i></div><div class="mut">${lv>=10?"Niveau maximum":(S.ctDone%5)+" / 5 contrats pour le niveau suivant"} · +3 % de pièces par niveau · une commande de plus aux niveaux 3 et 7. Les commandes grossissent et demandent des ressources plus rares à chaque niveau.</div></div>`;
    for(let i=0;i<ctSlots();i++){const c=S.ct[i];
@@ -647,7 +652,7 @@ function renderNow(){
   }
  }
  if(tab==="up"){
-  h+=`<div class="cats">${CATN.map((n,i)=>{const any=i===3?(D.picks[S.pick+1]&&canPay(D.picks[S.pick+1].cost)):i===4?(D.tiers[S.tier+1]&&S.tb>=TBLK[S.tier+1]&&canPay(D.tiers[S.tier+1].cost)):Object.keys(D.ups).some(k=>CAT[k]===i&&D.ups[k].t<=S.tier&&lv(k)<D.ups[k].max&&canPay(D.ups[k].cost(lv(k))));return `<button class="cat${i===upCat?" on":""}" data-uc="${i}">${n}${any?" •":""}</button>`}).join("")}</div><div class="mut" style="margin:0 2px 8px">Touche une amélioration à bordure verte pour l’acheter.</div><div class="tiles">`;
+  h+=`<div class="cats">${CATN.map((n,i)=>{const any=i===3?(D.picks[S.pick+1]&&canPay(D.picks[S.pick+1].cost)):i===4?(D.tiers[S.tier+1]&&S.tb>=TBLK[S.tier+1]&&canPay(D.tiers[S.tier+1].cost)):Object.keys(D.ups).some(k=>CAT[k]===i&&D.ups[k].t<=S.tier&&lv(k)<D.ups[k].max&&canPay(D.ups[k].cost(lv(k))));return `<button class="cat${i===upCat?" on":""}${any?" ping":""}" data-uc="${i}">${n}</button>`}).join("")}</div><div class="mut" style="margin:0 2px 8px">Touche une amélioration à bordure verte pour l’acheter.</div><div class="tiles">`;
   for(const k in D.ups){if(CAT[k]!==upCat)continue;const u=D.ups[k],l=lv(k),lock=u.t>S.tier,mx=l>=u.max,c=u.cost(l),can=!lock&&!mx&&canPay(c);
    h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?"🔒":upIco(k)}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
    (lock?`<span class="mut">Palier « ${D.tiers[u.t].n} »</span>`:mx?`<span class="mut">Niveau max</span>`:costH(c))+`</button>`}
@@ -732,6 +737,8 @@ load();if(S.theme)document.documentElement.dataset.theme=S.theme;if(!S.tuto)setT
 S.depth=Math.min(S.depth,S.tier);
 offline();
 spawn();renderNav();render();loadArt();initMusic();loadSfx();if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+["gesturestart","gesturechange","gestureend"].forEach(e=>document.addEventListener(e,ev=>ev.preventDefault()));
+let _lt=0;document.addEventListener("touchend",ev=>{const n=Date.now();if(n-_lt<350&&ev.cancelable)ev.preventDefault();_lt=n},{passive:false});
 setInterval(save,5000);
 setInterval(()=>{try{const b=$("#bf");if(b)b.textContent=buffTxt();document.querySelectorAll("[data-pt]").forEach(e=>{const t=(S.buffs[e.dataset.pt]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()});document.querySelectorAll("[data-cd]").forEach(e=>{const t=(S.pcd[e.dataset.cd]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()})}catch(e){}},1000);
 addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();render(true);if(Date.now()-artLast>30000)loadArt(1)}});
