@@ -261,6 +261,10 @@ function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
 const nAch=()=>Object.keys(S.ach).length;
+const yMult=()=>(1+.1*lv("yield"))*(1+.1*pl("yield"))*(1+.01*nAch());
+const yRange=k=>{const o=D.ores[k],m=yMult();return[Math.max(1,Math.round(o.q[0]*m)),Math.max(1,Math.round(o.q[1]*m))]};
+function minageHTML(){return `<div class="row"><span>Dégâts par coup</span><b>${nfr(dmg(),1)}</b></div><div class="row"><span>Délai entre deux coups</span><b>${nfr(.3*Math.pow(.92,lv("speed")))} s</b></div><div class="row"><span>Chance de coup critique</span><b>${4*lv("crit")} %</b></div><div class="row"><span>Butin par bloc</span><b>×${nfr(yMult())} (+${Math.round((yMult()-1)*100)} %)</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">Rendement +${10*lv("yield")} % · Prestige +${10*pl("yield")} % · Succès +${nAch()} % (cumulés)</div><div class="row"><span>Chance de minerais rares</span><b>+${10*lv("luck")} %</b></div>`}
+const nfr=(x,d)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d==null?2:d});
 function dmg(){return D.picks[S.pick].d*(1+.1*pl("dmg"))*(1+.05*lv("pow"))*(1+.01*nAch())}
 function spawn(){
  const luck=1+.1*lv("luck");let pool=[],tot=0;
@@ -339,7 +343,7 @@ function hit(auto){
 }
 function breakBlock(){
  const o=D.ores[blk.id],id=blk.id;
- const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*(1+.1*lv("yield"))*(1+.1*pl("yield"))*(1+.01*nAch())));
+ const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*yMult()));
  const add=Math.min(q,Math.max(0,cap()-have(id)));
  S.res[id]=have(id)+add;S.run+=add*o.v;S.stats.blocks++;S.tb++;S.stats.o[id]=(S.stats.o[id]||0)+1;hud();
  float(add?"+"+add+" "+o.n:"Stockage plein !",add?o.c:"#ff8a80");
@@ -361,7 +365,7 @@ function offline(){
  while(n++<20000){
   let r=Math.random()*tot,id=pool[0][0];for(const q of pool){if((r-=q[1])<=0){id=q[0];break}}
   const o=D.ores[id],hp=Math.round(o.hp*(1+.4*S.depth));if(budget<hp)break;budget-=hp;S.stats.blocks++;S.tb++;S.stats.o[id]=(S.stats.o[id]||0)+1;
-  const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*(1+.1*lv("yield"))*(1+.1*pl("yield"))*(1+.01*nAch())));
+  const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*yMult()));
   const add=Math.min(q,Math.max(0,cap()-have(id)));if(!add)continue;
   S.res[id]=have(id)+add;S.run+=add*o.v;gain[id]=(gain[id]||0)+add}
  const ks=Object.keys(gain);if(!ks.length)return;
@@ -450,7 +454,7 @@ function invFill(){const e=document.querySelector("#invm .chips");if(e)e.innerHT
 function openInv(){if($("#invm"))return;const a=document.createElement("div");a.id="invm";
  a.innerHTML=`<div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips"></div><div style="margin-top:10px"><button class="b" data-ivx="1">Fermer</button></div></div>`;
  a.onclick=e=>{if(e.target===a)a.remove()};document.body.appendChild(a);invFill()}
-function hud(){checkAch();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const ib=document.querySelector('#nav [data-t="inv"]');if(ib)ib.classList.toggle("ping",ctReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts</span></div></div>`}
+function hud(){checkAch();const mm=$("#mm");if(mm)mm.innerHTML=minageHTML();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const ib=document.querySelector('#nav [data-t="inv"]');if(ib)ib.classList.toggle("ping",ctReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts<br>Butin ×${nfr(yMult())}</span></div></div>`}
 const QCH=[];
 (function(){const add=(id,cat,txt,cur,t,vis)=>QCH.push({id,cat,txt,cur,t,vis:vis||(()=>true)});
  add("blocks",0,n=>`Casser ${n} blocs`,()=>S.stats.blocks,[25,100,300,800,2000,5000,12000,30000]);
@@ -526,7 +530,7 @@ function renderNow(){
  const m=$("#m");hud();
  if(tab==="mine"){
   if(!$("#blk")){
-   m.innerHTML=`<div class="card mc"><div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">${pkHTML()}</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div><div class="mut" style="font-size:11px;opacity:.8;margin-top:4px">Touche le bloc pour frapper</div></div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} %</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div>`;
+   m.innerHTML=`<div class="card mc"><div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">${pkHTML()}</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div><div class="mut" style="font-size:11px;opacity:.8;margin-top:4px">Touche le bloc pour frapper</div></div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div>`;
    $("#blk").onpointerdown=tap;paintBlock();
   }
   return;
