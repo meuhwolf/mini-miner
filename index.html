@@ -232,7 +232,7 @@ luck:{n:"Prospection",d:"+10 % de chance de minerais rares",max:10,t:2,cost:l=>B
 crit:{n:"Coup critique",d:"+4 % de chance de coup double",max:10,t:2,cost:l=>B(l,[[["ing_iron",3,2],["ing_gold",1,1]],[["ing_gold",3,1],["crystal",3,1],["quartz",2,1]],[["ing_gold",6,1],["amethyst",2,1],["ing_steel",2,1]],[["ing_steel",4,1],["ruby",1,1],["emerald",1,1]]])},
 pow:{n:"Force de pioche",d:"+5 % de dégâts",max:10,t:1,cost:l=>B(l,[[["stone",40,20],["ing_iron",1,2]],[["ing_iron",4,1],["crystal",3,1],["ing_gold",1,1]],[["ing_gold",4,1],["quartz",4,1],["ing_steel",2,1]],[["ing_steel",4,1],["amethyst",3,1],["ruby",1,1]]])},
 autod:{n:"Force du mineur",d:"+5 % de la puissance du mineur (50 % au départ)",max:10,t:1,cost:l=>B(l,[[["ing_copper",4,3],["coal",15,8]],[["ing_iron",3,1],["coal",35,5],["crystal",2,1]],[["ing_gold",3,1],["ing_steel",2,1],["quartz",3,1]],[["ing_steel",5,1],["amethyst",3,1],["emerald",1,1]]])},
-eco:{n:"Fonte économe",d:"-6 % d’ingrédients par lingot",max:8,t:3,cost:l=>B(l,[[["ing_iron",6,3],["ing_gold",2,2],["coal",30,10]],[["ing_steel",3,1],["ing_gold",6,1],["quartz",4,1]],[["ing_steel",6,1],["amethyst",4,1],["ruby",1,1]]])},
+eco:{n:"Fonte économe",d:"+6 % de chance de récupérer les ingrédients après chaque lingot",max:8,t:3,cost:l=>B(l,[[["ing_iron",6,3],["ing_gold",2,2],["coal",30,10]],[["ing_steel",3,1],["ing_gold",6,1],["quartz",4,1]],[["ing_steel",6,1],["amethyst",4,1],["ruby",1,1]]])},
 slots:{n:"Fours supplémentaires",d:"+1 lingot fabriqué en même temps",max:3,t:3,cost:l=>[{ing_copper:60,ing_iron:50,ing_gold:12,crystal:30,coal:100},{ing_copper:60,ing_iron:60,ing_gold:15,crystal:30},{ing_steel:15,ing_gold:35,quartz:30,amethyst:15}][l]}},
 pres:{
 yield:{n:"Veine d’âme",d:"+10 % de ressources",cost:l=>2+2*l},
@@ -376,14 +376,16 @@ function offline(){
 }
 // ===== FORGE =====
 const dur=id=>D.recipes[id].time*1000*Math.pow(.9,lv("forge"));
-const rc=r=>{const o={};for(const k in r.cost)o[k]=Math.max(1,Math.ceil(r.cost[k]*(1-.06*lv("eco"))));return o};
+const rc=r=>{const o={};for(const k in r.cost)o[k]=r.cost[k];return o};
+const ecoP=()=>Math.min(.9,.06*lv("eco"));
+function ecoRefund(r){if(Math.random()>=ecoP())return 0;for(const k in r.cost){const v=have(k)+r.cost[k];S.res[k]=D.ores[k]?Math.min(v,Math.max(cap(),have(k))):v}S.stats.eco=(S.stats.eco||0)+1;return 1}
 const slots=()=>1+lv("slots");
 function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S.tier)return;const rr=rc(r);let n=1;
  if(all){n=Infinity;for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,99)}
  if(!(n>=1))return;const c={};for(const k in rr)c[k]=rr[k]*n;
  if(!pay(c))return;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render()}
 function tickJob(){let done=0;
- S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];S.res[j.id]=have(j.id)+r.out;done++;S.stats.ing=(S.stats.ing||0)+r.out;S.stats.i[j.id]=(S.stats.i[j.id]||0)+r.out;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
+ S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];S.res[j.id]=have(j.id)+r.out;ecoRefund(r);done++;S.stats.ing=(S.stats.ing||0)+r.out;S.stats.i[j.id]=(S.stats.i[j.id]||0)+r.out;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
  if(done){sfx.ding();render(true)}}
 // ===== ACHATS =====
 function buyPick(){const p=D.picks[S.pick+1];if(p&&pay(p.cost)){S.pick++;sfx.buy();render()}}
@@ -542,12 +544,12 @@ function renderNow(){
   h+=`</div>`;
   for(const id in D.recipes){const r=D.recipes[id];
    if(r.t>S.tier){h+=`<div class="card mut">🔒 ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
-   h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer</button>${nmax(r)>=2?` <button class="b" data-fa="${id}" ${S.jobs.length>=slots()?"disabled":""}>Tout fabriquer (×${Math.min(99,nmax(r))})</button>`:""}</div></div>`}
+   h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}${lv("eco")?`<div class="mut" style="margin-top:6px">♻️ ${Math.round(ecoP()*100)} % de chance de récupérer ces ingrédients</div>`:""}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer</button>${nmax(r)>=2?` <button class="b" data-fa="${id}" ${S.jobs.length>=slots()?"disabled":""}>Tout fabriquer (×${Math.min(99,nmax(r))})</button>`:""}</div></div>`}
  }
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const qd=Object.values(S.q).reduce((a,b)=>a+b,0);
-  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${row("Lingots fabriqués",nf(st.ing))}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
+  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${row("Lingots fabriqués",nf(st.ing))}${st.eco?row("Ingrédients récupérés (fonte)",nf(st.eco)+" fois"):""}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
   const oo=Object.keys(D.ores).filter(k=>st.o[k]>0),ii=Object.keys(D.ingots).filter(k=>st.i[k]>0);
   h+=`<div class="card"><h3>Minerais cassés</h3>${oo.length?oo.map(k=>row(D.ores[k].n,nf(st.o[k]))).join(""):`<div class="mut">Rien pour l’instant.</div>`}</div>`;
   if(ii.length)h+=`<div class="card"><h3>Lingots fabriqués</h3>${ii.map(k=>row(D.ingots[k].n,nf(st.i[k]))).join("")}</div>`;
