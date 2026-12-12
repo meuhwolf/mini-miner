@@ -152,6 +152,8 @@ nav button.on::before{display:none}
 .cats{display:flex;gap:6px;margin-bottom:8px}.cat{flex:1;padding:8px 4px;border-radius:9px;border:2px solid #3a2c18;background:linear-gradient(#1b1e28,#0b0d12);color:var(--mut);font:700 13px Georgia,serif}.cat.on{border-color:#e6ad45;color:#ffe3a6;background:linear-gradient(#5e4014,#2a1c08)}
 button.b.bad{background:linear-gradient(180deg,#e8705c,#a02a1c 60%,#7a1d12);border-color:#ffb0a366;color:#fff;text-shadow:0 1px 0 #0006;box-shadow:0 3px 0 #3a0c06,0 0 14px #e8705c40}
 .block.art{image-rendering:auto;box-shadow:none;border-radius:0;filter:drop-shadow(0 14px 12px #000b) drop-shadow(0 0 16px var(--glow,#0000)) brightness(calc(1 - var(--cr,0)*.4)) saturate(calc(1 - var(--cr,0)*.35))}
+.block.gold,.block.art.gold{filter:sepia(.85) saturate(3.4) hue-rotate(-12deg) brightness(1.18) drop-shadow(0 0 18px #ffd23f) drop-shadow(0 0 6px #fff3)!important;animation:goldp 1.6s ease-in-out infinite}@keyframes goldp{50%{filter:sepia(.85) saturate(4) hue-rotate(-12deg) brightness(1.4) drop-shadow(0 0 28px #ffd23f)}}
+.block.goldart{animation:goldp2 1.6s ease-in-out infinite}@keyframes goldp2{50%{filter:drop-shadow(0 14px 12px #000b) drop-shadow(0 0 30px #ffd23f) brightness(1.2)}}
 .block.art::after{display:none}.art-icons .dot{image-rendering:auto}.pick img{width:62px;height:auto;display:block}
 main:has(>.mc){display:flex;flex-direction:column}.mc{padding:0!important;overflow:hidden;flex:1;min-height:380px;margin-bottom:0}.mc::before{display:none!important}.mc .stage{border-radius:0;border:0;aspect-ratio:auto;height:100%;min-height:380px;justify-content:center;padding:0;box-shadow:none}
 .q.ok{border-color:#6fe39b!important;box-shadow:0 0 14px #3fbf7f66,inset 0 0 18px #000b!important}.cat{position:relative}.cat.ping::after{content:"";position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}nav button.ping::after{content:"";position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}
@@ -242,6 +244,7 @@ dmg:{n:"Pioche spectrale",d:"+10 % de dégâts par niveau",max:12,cost:l=>Math.c
 auto:{n:"Âme du mineur",d:"+5 % de dégâts du mineur automatique par niveau",max:10,cost:l=>Math.ceil(4*Math.pow(1.55,l))},
 coin:{n:"Bourse spectrale",d:"+5 % de pièces à chaque vente au marché",max:10,cost:l=>Math.ceil(4*Math.pow(1.55,l))},
 off:{n:"Veilleur",d:"+8 % de minage hors ligne par niveau",max:8,cost:l=>Math.ceil(5*Math.pow(1.6,l))},
+gold:{n:"Œil doré",d:"+0,5 % de chance de pierre dorée par niveau",max:10,cost:l=>Math.ceil(5*Math.pow(1.6,l))},
 start:{n:"Provisions",d:"+50 pierre et +10 cuivre au départ par niveau",max:5,cost:l=>Math.ceil(5*Math.pow(1.7,l))},
 soul:{n:"Chasseur d’âmes",d:"+10 % de pierres d’âme par niveau",max:8,cost:l=>Math.ceil(8*Math.pow(1.7,l))}},
 presTier:3,cap:100};
@@ -285,6 +288,7 @@ function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="ob
 const nAch=()=>Object.keys(S.ach).length;
 const yLv=()=>{const l=lv("yield");return .1*Math.min(l,15)+.05*Math.max(0,l-15)},yMult=()=>(1+yLv())*(1+.1*pl("yield"))*(1+.01*nAch())*(pb("onguent")?1.2:1);
 const yRange=k=>{const o=D.ores[k],m=yMult();return[Math.max(1,Math.round(o.q[0]*m)),Math.max(1,Math.round(o.q[1]*m))]};
+const goldP=()=>.015+.005*pl("gold");
 const pb=id=>!!(S.buffs&&S.buffs[id]>Date.now());
 const pBase=f=>Math.max(50,Math.round(cap()*f/10)*10);
 const POT=[
@@ -314,7 +318,7 @@ const critP=()=>.04*lv("crit")+(RA("golem")?.1:0)+(pb("encens")?.1:0);
 function checkRel(){for(const r of REL)if(!S.rel.ok[r.id]&&r.ok())S.rel.ok[r.id]=1}
 function buyRel(id){const r=REL.find(x=>x.id===id);if(!r||!S.rel.ok[id]||S.rel.own[id]||S.souls<r.cost)return;S.souls-=r.cost;S.rel.own[id]=1;if(!S.rel.act)S.rel.act=id;save();render()}
 function actRel(id){if(!S.rel.own[id])return;S.rel.act=S.rel.act===id?"":id;save();render()}
-function minageHTML(){return `<div class="row"><span>Dégâts par coup</span><b>${nfr(dmg(),1)}</b></div><div class="row"><span>Délai entre deux coups</span><b>${nfr(.3*spdD()*Math.pow(.92,lv("speed")))} s</b></div><div class="row"><span>Chance de coup critique</span><b>${Math.round(critP()*100)} %</b></div><div class="row"><span>Butin par bloc</span><b>×${nfr(yMult())} (+${Math.round((yMult()-1)*100)} %)</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">Rendement +${Math.round(yLv()*100)} % · Prestige +${10*pl("yield")} % · Succès +${nAch()} % (cumulés)</div><div class="row"><span>Chance de minerais rares</span><b>+${10*lv("luck")} %</b></div>`}
+function minageHTML(){return `<div class="row"><span>Dégâts par coup</span><b>${nfr(dmg(),1)}</b></div><div class="row"><span>Délai entre deux coups</span><b>${nfr(.3*spdD()*Math.pow(.92,lv("speed")))} s</b></div><div class="row"><span>Chance de coup critique</span><b>${Math.round(critP()*100)} %</b></div><div class="row"><span>Butin par bloc</span><b>×${nfr(yMult())} (+${Math.round((yMult()-1)*100)} %)</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">Rendement +${Math.round(yLv()*100)} % · Prestige +${10*pl("yield")} % · Succès +${nAch()} % (cumulés)</div><div class="row"><span>Chance de pierre dorée</span><b>${nfr(goldP()*100,1)} %</b></div><div class="row"><span>Chance de minerais rares</span><b>+${10*lv("luck")} %</b></div>`}
 const nfr=(x,d)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d==null?2:d});
 function dmg(){return D.picks[S.pick].d*(1+.1*pl("dmg"))*(1+.05*lv("pow"))*(1+.01*nAch())*(RA("golem")?.85:1)*(pb("mortier")?1.2:1)}
 function spawn(){
@@ -322,15 +326,15 @@ function spawn(){
  for(const id in D.ores){const o=D.ores[id];if(o.t<=S.depth){const w=o.w*(o.w<15?luck:1);pool.push([id,w]);tot+=w}}
  let r=Math.random()*tot,id=pool[0][0];
  for(const p of pool){if((r-=p[1])<=0){id=p[0];break}}
- const hp=Math.round(D.ores[id].hp*(1+.4*S.depth)*hpF());
- blk={id,hp,max:hp};paintBlock();
+ const gold=Math.random()<goldP(),hp=Math.round(D.ores[id].hp*(1+.4*S.depth)*hpF()*(gold?2.5:1));
+ blk={id,hp,max:hp,gold};paintBlock();
 }
 function paintBlock(){
  const b=$("#blk");if(!b||!blk)return;const o=D.ores[blk.id],c=o.c;
  b.className="block";
  b.style.background=blk.id==="stone"?"radial-gradient(circle at 30% 30%,#a7acb5,#7b808a)":
  `radial-gradient(circle at 25% 30%,${c} 0 13%,transparent 14%),radial-gradient(circle at 72% 24%,${c} 0 10%,transparent 11%),radial-gradient(circle at 58% 68%,${c} 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,${c} 0 9%,transparent 10%),radial-gradient(circle at 82% 78%,${c} 0 8%,transparent 9%),#4b505b`;
- const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ba=art("bloc-"+blk.id);b.classList.toggle("art",!!ba);b.style.background="url("+(ba||tex(blk.id))+") center/100% 100%";$("#bn").textContent=o.n;updBar();
+ const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ga=blk.gold?(art("bloc-dore-"+blk.id)||art("bloc-dore")):null,ba=ga||art("bloc-"+blk.id);b.classList.toggle("art",!!ba);b.style.background="url("+(ba||tex(blk.id))+") center/100% 100%";b.classList.toggle("gold",!!blk.gold&&!ga);b.classList.toggle("goldart",!!ga);$("#bn").textContent=blk.gold?"✨ Pierre dorée · "+o.n:o.n;updBar();
 }
 let AC,qt=0;
 function beep(f,d,type,vol,slide){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime((vol||.05)*((S.svol==null?.6:S.svol)/.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -355,7 +359,7 @@ function loadArt(force){
  const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
  for(let i=0;i<D.tiers.length;i++)names.push("fond-"+i);
  for(let i=0;i<D.picks.length;i++)names.push("pioche-"+i);
- for(const k in D.ores)names.push("bloc-"+k,"icone-"+k);
+ names.push("bloc-dore");for(const k in D.ores)names.push("bloc-"+k,"icone-"+k,"bloc-dore-"+k);
  for(const k in D.ingots)names.push("icone-"+k);
  ART_ALL=names;const st=force?"?v="+artLast:"";
  const again=()=>{clearTimeout(artT);artT=setTimeout(artApply,200)};
@@ -394,17 +398,31 @@ function hit(auto){
 }
 function breakBlock(){
  const o=D.ores[blk.id],id=blk.id;
- const q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*yMult()));
+ const gd=!!blk.gold,q=Math.max(1,Math.round(rnd(o.q[0],o.q[1])*yMult()))*(gd?8:1);
  const add=Math.min(q,Math.max(0,cap()-have(id)));
- S.res[id]=have(id)+add;S.run+=add*o.v;S.stats.blocks++;S.tb++;S.stats.o[id]=(S.stats.o[id]||0)+1;hud();
- float(add?"+"+add+" "+o.n:"Stockage plein !",add?o.c:"#ff8a80");
+ S.res[id]=have(id)+add;S.run+=add*o.v;S.stats.blocks++;S.tb++;S.stats.o[id]=(S.stats.o[id]||0)+1;if(gd){S.stats.gold=(S.stats.gold||0)+1;S.coins=(S.coins||0)+10*(S.depth+1)}hud();
+ float(gd?"✨ +"+add+" "+o.n+" · +"+10*(S.depth+1)+" 🪙":add?"+"+add+" "+o.n:"Stockage plein !",gd?"#ffd23f":add?o.c:"#ff8a80");
  const b=$("#blk");if(b)b.classList.add("die");burst(o.c);sfx.brk(o.v);
  blk.hp=0;updBar();const nb=blk;
  setTimeout(()=>{if(blk===nb){spawn();render(true)}},250);
  blk={id:"x",hp:1e9,max:1e9,dead:1};blk=nb;nb.hp=1e9;nb.max=1e9;
 }
 let tapAt=0;
-function tap(){const cd=300*spdD()*Math.pow(.92,lv("speed"));const n=performance.now();if(n-tapAt<cd)return;tapAt=n;if(blk&&blk.hp<1e8){S.stats.taps++;hit()}}
+let tapLog=[],botUntil=0;
+function botTap(ev){
+ if(!ev)return false;if(ev.isTrusted===false)return true;
+ const t=performance.now();tapLog.push({t,x:ev.clientX,y:ev.clientY});if(tapLog.length>80)tapLog.shift();
+ if(tapLog.length<80)return false;
+ const iv=[];for(let i=1;i<tapLog.length;i++)iv.push(tapLog[i].t-tapLog[i-1].t);
+ if(Math.max(...iv)>1500){tapLog=[];return false}
+ const m=iv.reduce((a,b)=>a+b,0)/iv.length,sd=Math.sqrt(iv.reduce((a,b)=>a+(b-m)*(b-m),0)/iv.length);
+ const xs=tapLog.map(q=>q.x),ys=tapLog.map(q=>q.y),still=Math.max(...xs)-Math.min(...xs)<=1&&Math.max(...ys)-Math.min(...ys)<=1;
+ return sd<4||(still&&sd<30);
+}
+function tap(ev){
+ if(Date.now()<botUntil)return;
+ if(botTap(ev)){botUntil=Date.now()+60000;tapLog=[];S.stats.bot=(S.stats.bot||0)+1;toast("Clics automatiques détectés : les coups à la main sont bloqués 60 s. Le mineur automatique continue.");return}
+ const cd=300*spdD()*Math.pow(.92,lv("speed"));const n=performance.now();if(n-tapAt<cd)return;tapAt=n;if(blk&&blk.hp<1e8){S.stats.taps++;hit()}}
 // ===== PROGRESSION HORS LIGNE =====
 const OFF_RATE0=.5,OFF_MAX0=8*3600,OFF_RATE=()=>OFF_RATE0*(RA("sablier")?.6:1),OFF_MAX=()=>OFF_MAX0*(RA("sablier")?3:1); // le mineur auto rapporte 50 % de son rythme normal, pendant 8 h maximum
 function offline(){
@@ -474,7 +492,7 @@ function fbGit(){const r=fbReport();window.open("https://github.com/"+FB_REPO+"/
 // ===== DIDACTICIEL =====
 let tutoI=-1;
 const TUT=[
-{t:"mine",h:"Bienvenue dans Mini Miner !",x:"Touche le bloc pour le frapper. Quand il se brise, il te donne du minerai. En haut, tu vois ta profondeur, ta pioche, tes dégâts et ton butin."},
+{t:"mine",h:"Bienvenue dans Mini Miner !",x:"Touche le bloc pour le frapper. Quand il se brise, il te donne du minerai. En haut, tu vois ta profondeur, ta pioche, tes dégâts et ton butin. Parfois une pierre dorée apparaît : plus résistante, mais elle rapporte 8 fois plus."},
 {t:"mine",h:"Le stockage",x:"Chaque minerai est limité à 100 au départ : ce qui dépasse est perdu. Dépense-le, ou améliore « Stockage ». Le mineur automatique (dans « Amélio. ») frappe aussi à ta place, même quand tu es parti."},
 {t:"inv",h:"Sac : inventaire, marché, contrats",x:"Tu y vois tout ce que tu possèdes. Le marché te laisse vendre ton surplus contre des pièces et acheter ce qui te manque. Les contrats sont des commandes payées en pièces : plus tu en livres, plus ta réputation monte."},
 {t:"forge",h:"La forge",x:"Elle transforme les minerais en lingots : cuivre, fer, or, acier, puis les alliages bronze, électrum et étherium. Choisis ×1, ×5, ×10, ×25 ou Max en haut de l’écran : la quantité s’applique à toutes les recettes. L’onglet « Atelier » transforme tes surplus en potions temporaires. Des fours supplémentaires se débloquent plus loin."},
@@ -614,7 +632,7 @@ function renderNow(){
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const qd=Object.values(S.q).reduce((a,b)=>a+b,0);
-  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${row("Lingots fabriqués",nf(st.ing))}${st.eco?row("Ingrédients récupérés (fonte)",nf(st.eco)+" fois"):""}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
+  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${st.gold?row("Pierres dorées cassées",nf(st.gold)):""}${row("Lingots fabriqués",nf(st.ing))}${st.eco?row("Ingrédients récupérés (fonte)",nf(st.eco)+" fois"):""}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
   const oo=Object.keys(D.ores).filter(k=>st.o[k]>0),ii=Object.keys(D.ingots).filter(k=>st.i[k]>0);
   h+=`<div class="card"><h3>Minerais cassés</h3>${oo.length?oo.map(k=>row(D.ores[k].n,nf(st.o[k]))).join(""):`<div class="mut">Rien pour l’instant.</div>`}</div>`;
   if(ii.length)h+=`<div class="card"><h3>Lingots fabriqués</h3>${ii.map(k=>row(D.ingots[k].n,nf(st.i[k]))).join("")}</div>`;
