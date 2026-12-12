@@ -353,9 +353,6 @@ const ART_DIR="images/",ART={};let artT=0;
 const art=n=>ART[n]||null;
 const pkHTML=()=>{const a=art("pioche-"+S.pick)||art("pioche");return a?`<img src="${a}" alt="">`:"⛏️"};
 let artLast=0,ART_ALL=[];
-const ARTKEEP={};
-function keepImg(n,u){if(!/^bloc-/.test(n))return;let box=$("#pre");if(!box){box=document.createElement("div");box.id="pre";box.setAttribute("aria-hidden","true");box.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(box)}
- let im=ARTKEEP[n];if(!im){im=new Image();im.alt="";im.style.cssText="width:64px;height:64px";ARTKEEP[n]=im;box.appendChild(im)}if(im.getAttribute("src")!==u)im.src=u;if(im.decode)im.decode().catch(()=>{})}
 function loadArt(force){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
@@ -366,7 +363,7 @@ function loadArt(force){
  for(const k in D.ingots)names.push("icone-"+k);
  ART_ALL=names;const st=force?"?v="+artLast:"";
  const again=()=>{clearTimeout(artT);artT=setTimeout(artApply,200)};
- for(const n of names){const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{ART[n]=u;keepImg(n,u);again()};im.onerror=()=>{if(ART[n]){delete ART[n];again()}};im.src=u}
+ for(const n of names){const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{ART[n]=u;again()};im.onerror=()=>{};im.src=u}
 }
 function artApply(){document.documentElement.classList.toggle("art-icons",Object.keys(ART).some(k=>k.startsWith("icone-")));
  const bg=art("fond-jeu");if(bg)document.body.style.background="url("+bg+") center/cover fixed #07080c";
