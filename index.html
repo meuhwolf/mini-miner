@@ -48,7 +48,7 @@ button.b:disabled{opacity:.35;box-shadow:none;filter:grayscale(.6)}
 .block{width:200px;height:200px;border-radius:16px;position:relative;z-index:1;box-shadow:inset 0 -10px 0 #0004,inset 0 8px 0 #fff1,0 0 46px -4px var(--glow,#0000),0 10px 18px #000a;touch-action:manipulation;cursor:pointer;image-rendering:pixelated}
 .block::after{content:"";position:absolute;inset:0;border-radius:16px;background:repeating-linear-gradient(115deg,transparent 0 22px,#000a 22px 24px,transparent 24px 46px);opacity:var(--cr,0)}
 .block.hit{animation:hit .12s}
-.block.die{animation:die .25s forwards}
+.block.die{animation:die .13s forwards}
 @keyframes hit{50%{transform:scale(.93) rotate(-3deg)}}
 @keyframes die{to{transform:scale(1.3);opacity:0}}
 .bar{width:210px;height:12px;background:#0007;border:1px solid #ffffff22;border-radius:8px;overflow:hidden;margin-top:12px}
@@ -334,7 +334,7 @@ function paintBlock(){
  b.className="block";
  b.style.background=blk.id==="stone"?"radial-gradient(circle at 30% 30%,#a7acb5,#7b808a)":
  `radial-gradient(circle at 25% 30%,${c} 0 13%,transparent 14%),radial-gradient(circle at 72% 24%,${c} 0 10%,transparent 11%),radial-gradient(circle at 58% 68%,${c} 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,${c} 0 9%,transparent 10%),radial-gradient(circle at 82% 78%,${c} 0 8%,transparent 9%),#4b505b`;
- const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ga=blk.gold?(art("bloc-dore-"+blk.id)||art("bloc-dore")):null,ba=ga||art("bloc-"+blk.id);b.classList.toggle("art",!!ba);b.style.background="url("+(ba||tex(blk.id))+") center/100% 100%";b.classList.toggle("gold",!!blk.gold&&!ga);b.classList.toggle("goldart",!!ga);$("#bn").textContent=blk.gold?"✨ Pierre dorée · "+o.n:o.n;updBar();
+ const fa=art("fond-"+S.depth)||art("fond-mine");$("#stage").style.background=fa?"url("+fa+") center/cover":BG[S.depth];$("#stage").style.setProperty("--glow",o.c);const ga=blk.gold?(art("bloc-dore-"+blk.id)||art("bloc-dore")):null,ba=ga||art("bloc-"+blk.id);b.classList.toggle("art",!!ba);const bgv="url("+(ba||tex(blk.id))+") center/100% 100%";if(b.dataset.bg!==bgv){b.style.background=bgv;b.dataset.bg=bgv}b.classList.toggle("gold",!!blk.gold&&!ga);b.classList.toggle("goldart",!!ga);$("#bn").textContent=blk.gold?"✨ Pierre dorée · "+o.n:o.n;updBar();
 }
 let AC,qt=0;
 function beep(f,d,type,vol,slide){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||"square";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime((vol||.05)*((S.svol==null?.6:S.svol)/.6),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -353,6 +353,9 @@ const ART_DIR="images/",ART={};let artT=0;
 const art=n=>ART[n]||null;
 const pkHTML=()=>{const a=art("pioche-"+S.pick)||art("pioche");return a?`<img src="${a}" alt="">`:"⛏️"};
 let artLast=0,ART_ALL=[];
+const ARTKEEP={};
+function keepImg(n,u){if(!/^bloc-/.test(n))return;let box=$("#pre");if(!box){box=document.createElement("div");box.id="pre";box.setAttribute("aria-hidden","true");box.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.02;pointer-events:none;z-index:-1";document.body.appendChild(box)}
+ let im=ARTKEEP[n];if(!im){im=new Image();im.alt="";im.style.cssText="width:64px;height:64px";ARTKEEP[n]=im;box.appendChild(im)}if(im.getAttribute("src")!==u)im.src=u;if(im.decode)im.decode().catch(()=>{})}
 function loadArt(force){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
@@ -363,7 +366,7 @@ function loadArt(force){
  for(const k in D.ingots)names.push("icone-"+k);
  ART_ALL=names;const st=force?"?v="+artLast:"";
  const again=()=>{clearTimeout(artT);artT=setTimeout(artApply,200)};
- for(const n of names){const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{ART[n]=u;again()};im.onerror=()=>{if(ART[n]){delete ART[n];again()}};im.src=u}
+ for(const n of names){const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{ART[n]=u;keepImg(n,u);again()};im.onerror=()=>{if(ART[n]){delete ART[n];again()}};im.src=u}
 }
 function artApply(){document.documentElement.classList.toggle("art-icons",Object.keys(ART).some(k=>k.startsWith("icone-")));
  const bg=art("fond-jeu");if(bg)document.body.style.background="url("+bg+") center/cover fixed #07080c";
@@ -404,7 +407,7 @@ function breakBlock(){
  float(gd?"✨ +"+add+" "+o.n+" · +"+10*(S.depth+1)+" 🪙":add?"+"+add+" "+o.n:"Stockage plein !",gd?"#ffd23f":add?o.c:"#ff8a80");
  const b=$("#blk");if(b)b.classList.add("die");burst(o.c);sfx.brk(o.v);
  blk.hp=0;updBar();const nb=blk;
- setTimeout(()=>{if(blk===nb){spawn();render(true)}},250);
+ setTimeout(()=>{if(blk===nb){spawn();render(true)}},130);
  blk=nb;nb.hp=1e9;nb.max=1e9;nb.deadAt=Date.now();
 }
 let tapAt=0;
@@ -746,7 +749,7 @@ document.addEventListener("click",e=>{
 // ===== BOUCLE =====
 function loop(t){try{loopBody(t)}catch(e){console.error(e)}requestAnimationFrame(loop)}
 function loopBody(t){
- if(!blk||(blk.hp>=1e8&&(!blk.deadAt||Date.now()-blk.deadAt>450))){spawn();if(tab==="mine")render(true)}
+ if(!blk||(blk.hp>=1e8&&(!blk.deadAt||Date.now()-blk.deadAt>350))){spawn();if(tab==="mine")render(true)}
  const dt=Math.min(.25,(t-(last||t))/1000);last=t;S.stats.time=(S.stats.time||0)+dt;
  if(lv("auto")&&blk&&blk.hp<1e8){acc+=dt*.25*lv("auto");while(acc>=1){acc--;qt=1;hit(1);qt=0}}
  tickJob();if(t-lastUI>2000){lastUI=t;if(ctFill())hud();if(tab==="inv"&&invCat===2)render(true)}
