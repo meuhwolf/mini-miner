@@ -12,6 +12,8 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 - [ ] `icone-nav-up.png` : onglet Amélio.
 - [ ] `icone-nav-quest.png` : onglet Quêtes
 - [ ] `icone-nav-set.png` : onglet Plus
+- [ ] `icone-nav-pres.png` : onglet Prestige
+- [ ] `icone-reglages.png` : bouton Réglages
 
 ## Icônes des améliorations (carré, PNG transparent, ex. 96x96)
 
