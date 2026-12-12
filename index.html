@@ -154,6 +154,9 @@ button.b.bad{background:linear-gradient(180deg,#e8705c,#a02a1c 60%,#7a1d12);bord
 .q.ok{border-color:#6fe39b!important;box-shadow:0 0 14px #3fbf7f66,inset 0 0 18px #000b!important}nav button.ping::after{content:"";position:absolute;top:5px;right:10px;width:9px;height:9px;border-radius:50%;background:#6fe39b;box-shadow:0 0 8px #6fe39b}
 .mk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px!important}.mkb{margin-left:auto;display:flex;gap:6px}.mk .b{padding:6px 12px;font-size:12px;min-width:0}
 #toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-160%);transition:transform .35s;background:linear-gradient(#5e4014,#2a1c08);border:2px solid #e6ad45;color:#ffe3a6;padding:10px 16px;border-radius:12px;z-index:60;font:700 13px Georgia,serif;box-shadow:0 0 18px #f5a83a66;max-width:90vw;text-align:center;pointer-events:none}#toast.on{transform:translate(-50%,0)}
+.zone{color:#120a02}.zone small{opacity:1;font-weight:700;color:#2a1a08}.zone b{color:#0c0601}.zone span{opacity:1;font:700 13px system-ui;color:#0c0601}
+nav .ic.im{filter:opacity(.6);line-height:0}nav .ic.im img{width:30px;height:30px;object-fit:contain;display:block}nav button.on .ic.im{filter:drop-shadow(0 0 6px var(--ac))}
+#tuto{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:45}#tuto .card{margin:0;border-color:#e6ad45;box-shadow:0 0 24px #f5a83a66,0 8px 24px #000c}nav button.tuto{border-color:#6fe39b!important;box-shadow:0 0 14px #3fbf7f99;animation:tpulse 1.6s ease-in-out infinite}@keyframes tpulse{50%{box-shadow:0 0 24px #6fe39bcc}}@media(prefers-reduced-motion:reduce){nav button.tuto{animation:none}}
 </style></head><body>
 <header id="hud"></header><main id="m"></main>
 <nav id="nav"></nav>
@@ -176,26 +179,38 @@ sapphire:{n:"Saphir",c:"#2f6bff",hp:520,q:[1,1],t:5,w:5,v:50},
 diamond:{n:"Diamant",c:"#b9f2ff",hp:700,q:[1,1],t:5,w:3,v:80},
 volcanic:{n:"Pierre volcanique",c:"#ff5a1f",hp:900,q:[1,2],t:6,w:10,v:60},
 obsidian:{n:"Obsidienne",c:"#6e5a9a",hp:1300,q:[1,2],t:7,w:12,v:90},
-etherium:{n:"Étherium",c:"#7dffd9",hp:1800,q:[1,1],t:7,w:4,v:140}},
+etherium:{n:"Étherium",c:"#7dffd9",hp:1800,q:[1,1],t:7,w:4,v:140},
+glacite:{n:"Glacite",c:"#8fe3ff",hp:2300,q:[1,2],t:8,w:12,v:200},
+mithril:{n:"Mithril",c:"#7f9bff",hp:2800,q:[1,1],t:8,w:5,v:280},
+meteorite:{n:"Météorite",c:"#c9a0ff",hp:3500,q:[1,2],t:9,w:10,v:400},
+astrium:{n:"Astrium",c:"#ff8fe8",hp:4300,q:[1,1],t:9,w:4,v:600}},
 ingots:{
 ing_copper:{n:"Lingot de cuivre",c:"#e8a15a"},
 ing_iron:{n:"Lingot de fer",c:"#dcdcdc"},
 ing_gold:{n:"Lingot d’or",c:"#ffe27a"},
-ing_steel:{n:"Lingot d’acier",c:"#9fb4c9"}},
+ing_steel:{n:"Lingot d’acier",c:"#9fb4c9"},
+ing_bronze:{n:"Lingot de bronze",c:"#a8703a"},
+ing_electrum:{n:"Lingot d’électrum",c:"#f3eab0"},
+ing_ether:{n:"Alliage d’étherium",c:"#8af0e0"}},
 recipes:{
 ing_copper:{t:0,time:4,cost:{copper:4,coal:1},out:1},
 ing_iron:{t:1,time:8,cost:{iron:4,coal:2},out:1},
 ing_gold:{t:2,time:14,cost:{gold:4,coal:3},out:1},
-ing_steel:{t:3,time:20,cost:{ing_iron:3,coal:8},out:1}},
+ing_steel:{t:3,time:20,cost:{ing_iron:3,coal:8},out:1},
+ing_bronze:{t:2,time:12,cost:{ing_copper:3,ing_iron:1,coal:6},out:1},
+ing_electrum:{t:4,time:24,cost:{ing_gold:2,ing_bronze:2,quartz:2},out:1},
+ing_ether:{t:7,time:40,cost:{ing_steel:3,ing_electrum:2,etherium:2},out:1}},
 tiers:[
 {n:"Surface",cost:null},
 {n:"Mine",cost:{stone:60,copper:15}},
 {n:"Cavernes",cost:{stone:90,copper:20,ing_copper:20,coal:25}},
 {n:"Grottes",cost:{stone:120,coal:40,ing_copper:30,ing_iron:20,crystal:15,ing_gold:5}},
-{n:"Gisement de gemmes",cost:{stone:150,coal:60,ing_copper:40,ing_iron:40,ing_gold:15,crystal:25,quartz:20,amethyst:10}},
-{n:"Abysse",cost:{stone:200,ing_copper:60,ing_iron:60,ing_gold:30,quartz:30,amethyst:20,ruby:20,emerald:20}},
-{n:"Volcan",cost:{stone:250,ing_copper:80,ing_iron:80,ing_gold:40,ing_steel:10,amethyst:30,ruby:30,emerald:30,sapphire:20,diamond:10}},
-{n:"Cœur de la Terre",cost:{stone:300,ing_copper:100,ing_iron:100,ing_gold:60,ing_steel:25,sapphire:30,diamond:20,volcanic:15}}],
+{n:"Gisement de gemmes",cost:{stone:150,coal:60,ing_copper:40,ing_iron:40,ing_gold:15,crystal:25,quartz:20,amethyst:10,ing_bronze:15}},
+{n:"Abysse",cost:{stone:200,ing_copper:60,ing_iron:60,ing_gold:30,quartz:30,amethyst:20,ruby:20,emerald:20,ing_bronze:25}},
+{n:"Volcan",cost:{stone:250,ing_copper:80,ing_iron:80,ing_gold:40,ing_steel:10,amethyst:30,ruby:30,emerald:30,sapphire:20,diamond:10,ing_bronze:30,ing_electrum:10}},
+{n:"Cœur de la Terre",cost:{stone:300,ing_copper:100,ing_iron:100,ing_gold:60,ing_steel:25,sapphire:30,diamond:20,volcanic:15,ing_bronze:40,ing_electrum:20}},
+{n:"Cavernes de glace",cost:{stone:350,ing_copper:120,ing_iron:120,ing_gold:80,ing_steel:40,ing_bronze:50,ing_electrum:30,obsidian:25,etherium:10}},
+{n:"Faille stellaire",cost:{stone:400,ing_copper:140,ing_iron:140,ing_gold:100,ing_steel:60,ing_bronze:60,ing_electrum:40,ing_ether:10,glacite:25,mithril:15}}],
 picks:[
 {n:"Pioche en bois",d:5,cost:null},
 {n:"Pioche de cuivre",d:8,cost:{stone:40,ing_copper:5}},
@@ -203,7 +218,9 @@ picks:[
 {n:"Pioche en or et cristal",d:18,cost:{ing_iron:25,ing_gold:8,crystal:10}},
 {n:"Pioche d’améthyste",d:25,cost:{ing_iron:50,ing_gold:20,quartz:15,amethyst:10}},
 {n:"Pioche de diamant",d:30,cost:{ing_steel:10,ing_gold:25,sapphire:10,diamond:8}},
-{n:"Pioche d’obsidienne",d:35,cost:{ing_steel:15,ing_gold:15,volcanic:8,diamond:5}}],
+{n:"Pioche d’obsidienne",d:35,cost:{ing_steel:15,ing_gold:15,volcanic:8,diamond:5}},
+{n:"Pioche de mithril",d:46,cost:{ing_steel:20,ing_bronze:20,ing_electrum:10,mithril:8,glacite:10}},
+{n:"Pioche stellaire",d:60,cost:{ing_ether:8,ing_electrum:20,astrium:6,meteorite:12,mithril:10}}],
 ups:{
 speed:{n:"Vitesse de frappe",d:"-8 % de délai entre les coups",max:10,t:0,cost:l=>B(l,[[["stone",30,15],["ing_copper",2,2]],[["stone",60,10],["ing_iron",2,1],["crystal",2,1]],[["ing_iron",4,1],["ing_gold",2,1],["quartz",3,1]],[["ing_gold",6,1],["amethyst",4,1]]])},
 yield:{n:"Rendement",d:"+10 % de ressources par bloc",max:15,t:0,cost:l=>B(l,[[["stone",50,20],["ing_copper",3,2]],[["stone",80,15],["ing_iron",3,1],["crystal",3,1]],[["ing_iron",5,1],["ing_gold",3,1],["quartz",4,1]],[["ing_gold",6,1],["amethyst",4,1],["ruby",1,1]]])},
@@ -215,7 +232,7 @@ crit:{n:"Coup critique",d:"+4 % de chance de coup double",max:10,t:2,cost:l=>B(l
 pow:{n:"Force de pioche",d:"+5 % de dégâts",max:10,t:1,cost:l=>B(l,[[["stone",40,20],["ing_iron",1,2]],[["ing_iron",4,1],["crystal",3,1],["ing_gold",1,1]],[["ing_gold",4,1],["quartz",4,1],["ing_steel",2,1]],[["ing_steel",4,1],["amethyst",3,1],["ruby",1,1]]])},
 autod:{n:"Force du mineur",d:"+5 % de la puissance du mineur (50 % au départ)",max:10,t:1,cost:l=>B(l,[[["ing_copper",4,3],["coal",15,8]],[["ing_iron",3,1],["coal",35,5],["crystal",2,1]],[["ing_gold",3,1],["ing_steel",2,1],["quartz",3,1]],[["ing_steel",5,1],["amethyst",3,1],["emerald",1,1]]])},
 eco:{n:"Fonte économe",d:"-6 % d’ingrédients par lingot",max:8,t:3,cost:l=>B(l,[[["ing_iron",6,3],["ing_gold",2,2],["coal",30,10]],[["ing_steel",3,1],["ing_gold",6,1],["quartz",4,1]],[["ing_steel",6,1],["amethyst",4,1],["ruby",1,1]]])},
-slots:{n:"Fours supplémentaires",d:"+1 lingot fabriqué en même temps",max:3,t:4,cost:l=>B(l,[[["ing_steel",6,6],["ing_gold",8,6],["ruby",5,5],["emerald",5,5]]])}},
+slots:{n:"Fours supplémentaires",d:"+1 lingot fabriqué en même temps",max:3,t:3,cost:l=>[{ing_copper:60,ing_iron:50,ing_gold:12,crystal:30,coal:100},{ing_copper:60,ing_iron:60,ing_gold:15,crystal:30},{ing_steel:15,ing_gold:35,quartz:30,amethyst:15}][l]}},
 pres:{
 yield:{n:"Veine d’âme",d:"+10 % de ressources",cost:l=>2+2*l},
 dmg:{n:"Pioche spectrale",d:"+10 % de dégâts",cost:l=>2+2*l},
@@ -224,7 +241,7 @@ soul:{n:"Chasseur d’âmes",d:"+15 % de pierres d’âme",cost:l=>4+4*l}},
 presTier:3,cap:100};
 const all=Object.assign({},D.ores,D.ingots);
 const KEY="miniminer_v1";
-const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
+const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,ct:[],ctDone:0,tuto:0,mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
 let S=fresh(),blk=null,last=0,acc=0,tab="mine";
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const have=k=>S.res[k]||0, lv=k=>S.up[k]||0, pl=k=>S.pl[k]||0;
@@ -235,10 +252,10 @@ const fmt=n=>n>=1e4?(n/1e3).toFixed(1)+"k":Math.floor(n);
 // ===== SAUVEGARDE =====
 function save(){if(!document.hidden)S.seen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r));fix()}catch(e){}}
-function resetAll(){const keep={theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
+function resetAll(){const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+function fix(){if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
@@ -270,7 +287,7 @@ up(){if(playSfx("succes"))return;[392,523,659,784].forEach((f,i)=>setTimeout(()=
 ding(){if(playSfx("lingot"))return;beep(1040,.25,"sine",.06);vib(40)},
 pres(){beep(120,.8,"sawtooth",.05,900);vib([50,50,100])}};
 const TX={};
-const BG=["linear-gradient(#27304a,#5a4658 55%,#2a2019)","linear-gradient(#2a2118,#15100c)","linear-gradient(#1c2a3a,#0e1620)","linear-gradient(#2a1f4a,#120c24)","linear-gradient(#0c3b40,#051c1f)","linear-gradient(#0c1030,#02030a)","linear-gradient(#5a1608,#140302)","linear-gradient(#2a0f3a,#05010a)"];
+const BG=["linear-gradient(#27304a,#5a4658 55%,#2a2019)","linear-gradient(#2a2118,#15100c)","linear-gradient(#1c2a3a,#0e1620)","linear-gradient(#2a1f4a,#120c24)","linear-gradient(#0c3b40,#051c1f)","linear-gradient(#0c1030,#02030a)","linear-gradient(#5a1608,#140302)","linear-gradient(#2a0f3a,#05010a)","linear-gradient(#103a5a,#04141f)","linear-gradient(#1a0f40,#3a1260 50%,#06020f)"];
 // ===== IMAGES PERSONNALISÉES (dossier images/ à côté du jeu) =====
 const ART_DIR="images/",ART={};let artT=0;
 const art=n=>ART[n]||null;
@@ -279,8 +296,8 @@ let artLast=0,ART_ALL=[];
 function loadArt(force){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
- const names=["fond-mine","fond-jeu","pioche","icone-inventaire"];
- for(let i=0;i<=7;i++)names.push("fond-"+i);
+ const names=["fond-mine","fond-jeu","pioche","icone-inventaire"];["mine","inv","forge","up","quest","set"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
+ for(let i=0;i<D.tiers.length;i++)names.push("fond-"+i);
  for(let i=0;i<D.picks.length;i++)names.push("pioche-"+i);
  for(const k in D.ores)names.push("bloc-"+k,"icone-"+k);
  for(const k in D.ingots)names.push("icone-"+k);
@@ -290,7 +307,7 @@ function loadArt(force){
 }
 function artApply(){document.documentElement.classList.toggle("art-icons",Object.keys(ART).some(k=>k.startsWith("icone-")));
  const bg=art("fond-jeu");if(bg)document.body.style.background="url("+bg+") center/cover fixed #07080c";
- hud();render();paintBlock();const p=$("#pk");if(p)p.innerHTML=pkHTML()}
+ renderNav();hud();render();paintBlock();const p=$("#pk");if(p)p.innerHTML=pkHTML()}
 function tex(id){
  const A=art("icone-"+id);if(A)return A;
  if(TX[id])return TX[id];
@@ -365,7 +382,7 @@ function tickJob(){let done=0;
  if(done){sfx.ding();render(true)}}
 // ===== ACHATS =====
 function buyPick(){const p=D.picks[S.pick+1];if(p&&pay(p.cost)){S.pick++;sfx.buy();render()}}
-const TBLK=[0,40,100,200,400,700,1000,1500];
+const TBLK=[0,40,100,200,400,700,1000,1500,2200,3000];
 function buyTier(){const t=D.tiers[S.tier+1];if(t&&S.tb>=TBLK[S.tier+1]&&pay(t.cost)){S.tier++;S.tb=0;S.depth=S.tier;sfx.up();spawn();render()}}
 function buyUp(k){const u=D.ups[k],l=lv(k);if(l<u.max&&u.t<=S.tier&&pay(u.cost(l))){S.up[k]=l+1;sfx.buy();render()}}
 function buyPres(k){const c=D.pres[k].cost(pl(k));if(S.souls>=c){S.souls-=c;S.pl[k]=pl(k)+1;render()}}
@@ -373,7 +390,7 @@ function soulGain(){return Math.floor(Math.sqrt(S.run/40)*(1+.15*pl("soul"))*(1+
 function doPrestige(){
  const g=soulGain();if(S.tier<D.presTier||g<1)return;
  if(!confirm("Prestige : +"+g+" pierres d’âme. Ressources, pioches, améliorations et profondeur seront réinitialisées. Continuer ?"))return;
- const keep={svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,theme:S.theme,snd:S.snd,vib:S.vib};
+ const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
  S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
  spawn();save();render();
@@ -384,14 +401,40 @@ const chip=(k,need)=>{const o=all[k];const ok=need==null||have(k)>=need,ov=need!
 const costH=c=>`<div class="chips">${Object.keys(c).map(k=>chip(k,c[k])).join("")}</div>`+(Object.keys(c).some(k=>D.ores[k]&&c[k]>cap())?`<div class="mut" style="margin-top:6px;color:#cfa5ff">📦 Ce coût dépasse ton stockage (${cap()} max). Améliore « Stockage » d’abord.</div>`:"");
 const TABS=[["mine","Mine","⛰️"],["inv","Sac","🎒"],["forge","Forge","🔥"],["up","Amélio.","⬆️"],["quest","Quêtes","📜"],["set","Plus","⚙️"]];
 const dust=()=>Array.from({length:14},(_,i)=>`<i class="dust" style="left:${(i*37+8)%96}%;animation-delay:${-(i*1.7)}s;animation-duration:${7+(i%5)*2}s"></i>`).join("");
-function renderNav(){$("#nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" data-t="${t[0]}"><span class="ic">${t[0]==="inv"&&art("icone-inventaire")?`<img src="${art("icone-inventaire")}" alt="" style="width:28px;height:28px">`:t[2]}</span>${t[1]}</button>`).join("")}
+const navImg=t=>art("icone-nav-"+t)||(t==="inv"?art("icone-inventaire"):null);
+const upIco=k=>{const a=art("icone-up-"+k);return a?`<img src="${a}" alt="" style="width:72%;height:72%;object-fit:contain">`:UI[k]};
+function renderNav(){$("#nav").innerHTML=TABS.map(t=>{const im=navImg(t[0]);return `<button class="${t[0]===tab?"on":""}${tutoI>=0&&TUT[tutoI].t===t[0]?" tuto":""}" data-t="${t[0]}"><span class="ic${im?" im":""}">${im?`<img src="${im}" alt="">`:t[2]}</span>${t[1]}</button>`}).join("")}
 let lastSoft=0,softT=0;
+// ===== AVIS DES TESTEURS =====
+const GAME_VER="2026-12-12",FB_REPO="meuhwolf/mini-miner";
+function fbReport(){const st=S.stats,tm=Math.floor(st.time||0),msg=(($("#fbt")||{}).value||"").trim();
+ return {title:"Avis Mini Miner",body:(msg||"(pas de message)")+"\n\n--- Infos de jeu ---\nVersion : "+GAME_VER+"\nPalier : "+D.tiers[S.tier].n+" ("+(S.tier+1)+"/"+D.tiers.length+")\nPioche : "+D.picks[S.pick].n+"\nTemps de jeu : "+Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min\nBlocs cassés : "+(st.blocks||0)+"\nPrestiges : "+S.prestiges+"\nContrats : "+(S.ctDone||0)+"\nSuccès : "+Object.keys(S.ach).length+"\nAppareil : "+navigator.userAgent}}
+function fbSend(){const r=fbReport(),txt=r.title+"\n\n"+r.body;
+ if(navigator.share){navigator.share({title:r.title,text:txt}).catch(()=>{});return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>toast("📋 Avis copié, colle-le dans ton message"),()=>toast("Copie impossible sur cet appareil"));return}
+ toast("Copie impossible sur cet appareil")}
+function fbGit(){const r=fbReport();window.open("https://github.com/"+FB_REPO+"/issues/new?title="+encodeURIComponent(r.title)+"&body="+encodeURIComponent(r.body),"_blank")}
+// ===== DIDACTICIEL =====
+let tutoI=-1;
+const TUT=[
+{t:"mine",h:"Bienvenue dans Mini Miner !",x:"Touche le bloc pour le frapper. Quand il se brise, il te donne du minerai. En haut, tu vois ta profondeur, ta pioche et tes dégâts."},
+{t:"mine",h:"Le stockage",x:"Chaque minerai est limité à 100 au départ : ce qui dépasse est perdu. Dépense-le, ou améliore « Stockage ». Le mineur automatique (dans « Amélio. ») frappe aussi à ta place, même quand tu es parti."},
+{t:"inv",h:"Sac : inventaire, marché, contrats",x:"Tu y vois tout ce que tu possèdes. Le marché te laisse vendre ton surplus contre des pièces et acheter ce qui te manque. Les contrats sont des commandes payées en pièces : plus tu en livres, plus ta réputation monte."},
+{t:"forge",h:"La forge",x:"Elle transforme les minerais en lingots : cuivre, fer, or, acier, puis les alliages bronze, électrum et étherium. « Tout fabriquer » en lance plusieurs à la suite. Des fours supplémentaires se débloquent plus loin."},
+{t:"up",h:"Améliorations",x:"Cinq catégories : Minage, Mineur, Forge, Pioche et Paliers. Une bordure verte veut dire que tu peux acheter. Pour descendre au palier suivant, il faut les ressources et un nombre de blocs cassés."},
+{t:"quest",h:"Quêtes et succès",x:"Les quêtes donnent des pièces. Les succès donnent +1 % de dégâts et de ressources chacun, pour toujours. Un point vert sur l’onglet veut dire qu’une récompense t’attend."},
+{t:"set",h:"Plus : réglages, stats, prestige",x:"Tu y règles la musique et les effets, tu vois tes statistiques et tu exportes ta sauvegarde. Dès le palier Grottes, le prestige te fait recommencer avec des bonus permanents."},
+{t:"mine",h:"Bon minage !",x:"Tu peux revoir ce guide à tout moment dans « Plus », carte « Aide ». Avance à ton rythme : le jeu continue de miner pendant que tu es absent."}];
+function tutoShow(i){tutoI=i;const st=TUT[i];tab=st.t;if(st.t==="inv")invCat=0;if(st.t==="up")upCat=0;renderNav();$("#m").innerHTML="";render();
+ let e=$("#tuto");if(!e){e=document.createElement("div");e.id="tuto";document.body.appendChild(e)}
+ e.innerHTML=`<div class="card"><div class="row"><b>${st.h}</b><span class="mut">${i+1} / ${TUT.length}</span></div><div style="margin:6px 0 10px;line-height:1.4">${st.x}</div><div class="row"><button class="b" style="background:var(--mut)" data-tus="1">Passer</button><span style="display:flex;gap:6px">${i?`<button class="b" data-tub="1">←</button>`:""}<button class="b" data-tun="1">${i===TUT.length-1?"Terminer":"Suivant"}</button></span></div></div>`}
+function tutoEnd(){tutoI=-1;S.tuto=1;save();const e=$("#tuto");if(e)e.remove();tab="mine";renderNav();$("#m").innerHTML="";render()}
 let selUp=null,resetArm=0;const UI={speed:"⚡",yield:"💎",store:"📦",auto:"🤖",forge:"🔥",luck:"🍀",crit:"💥",pow:"💪",autod:"🛠️",eco:"♻️",slots:"🏭"};const CAT={speed:0,yield:0,pow:0,crit:0,luck:0,store:0,auto:1,autod:1,forge:2,eco:2,slots:2},CATN=["Minage","Mineur","Forge","Pioche","Paliers"];let upCat=0;
 function render(soft){
  // Rafraîchissement « doux » (déclenché par le minage) : ne touche pas à l'onglet en cours d'usage
  if(soft&&tab!=="mine"){
-  const ta=$("#ta");
-  if(ta&&(document.activeElement===ta||ta.value))return;
+  const ta=$("#ta"),tb=$("#fbt");
+  if((ta&&(document.activeElement===ta||ta.value))||(tb&&(document.activeElement===tb||tb.value)))return;
   const w=1000-(Date.now()-lastSoft);
   if(w>0){if(!softT)softT=setTimeout(()=>{softT=0;render(true)},w);return}
   lastSoft=Date.now();
@@ -406,7 +449,7 @@ function invFill(){const e=document.querySelector("#invm .chips");if(e)e.innerHT
 function openInv(){if($("#invm"))return;const a=document.createElement("div");a.id="invm";
  a.innerHTML=`<div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips"></div><div style="margin-top:10px"><button class="b" data-ivx="1">Fermer</button></div></div>`;
  a.onclick=e=>{if(e.target===a)a.remove()};document.body.appendChild(a);invFill()}
-function hud(){checkAch();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts</span></div></div>`}
+function hud(){checkAch();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const ib=document.querySelector('#nav [data-t="inv"]');if(ib)ib.classList.toggle("ping",ctReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts</span></div></div>`}
 const QCH=[];
 (function(){const add=(id,cat,txt,cur,t,vis)=>QCH.push({id,cat,txt,cur,t,vis:vis||(()=>true)});
  add("blocks",0,n=>`Casser ${n} blocs`,()=>S.stats.blocks,[25,100,300,800,2000,5000,12000,30000]);
@@ -414,10 +457,11 @@ const QCH=[];
  for(const k in D.ores){const o=D.ores[k];add("o_"+k,0,n=>`Casser ${n} blocs de ${o.n}`,()=>S.stats.o[k]||0,o.w>=15?[10,40,120,300,700]:[3,10,25,60,150],()=>o.t<=S.tier)}
  add("ing",1,n=>`Fabriquer ${n} lingots`,()=>S.stats.ing||0,[5,20,60,150,400,1000]);
  for(const k in D.recipes){const r=D.recipes[k];add("i_"+k,1,n=>`Fabriquer ${n} × ${D.ingots[k].n}`,()=>S.stats.i[k]||0,[3,10,30,80,200],()=>r.t<=S.tier)}
- add("tier",2,n=>`Débloquer le palier « ${D.tiers[n].n} »`,()=>S.tier,[1,2,3,4,5,6,7]);
- add("pick",2,n=>`Fabriquer : ${D.picks[n].n}`,()=>S.pick,[1,2,3,4,5,6]);
+ add("tier",2,n=>`Débloquer le palier « ${D.tiers[n].n} »`,()=>S.tier,[1,2,3,4,5,6,7,8,9]);
+ add("pick",2,n=>`Fabriquer : ${D.picks[n].n}`,()=>S.pick,[1,2,3,4,5,6,7,8]);
  for(const k in D.ups){const u=D.ups[k];add("u_"+k,2,n=>`${u.n} : niveau ${n}`,()=>lv(k),[1,3,5,8,10,15].filter(x=>x<=u.max),()=>u.t<=S.tier)}
- add("pres",2,n=>`Faire ${n} prestige${n>1?"s":""}`,()=>S.prestiges,[1,3,5,10,25,50])})();
+ add("pres",2,n=>`Faire ${n} prestige${n>1?"s":""}`,()=>S.prestiges,[1,3,5,10,25,50]);
+ add("ct",1,n=>`Terminer ${n} contrats`,()=>S.ctDone||0,[1,5,15,40,100])})();
 const qIdx=c=>S.q[c.id]||0,qDone=c=>qIdx(c)<c.t.length&&c.cur()>=c.t[qIdx(c)],qReady=()=>QCH.some(c=>c.vis()&&qDone(c));
 const ACH=[];
 (function(){const add=(id,txt,cur,t)=>ACH.push({id,txt,cur,t}),nf=n=>n.toLocaleString("fr-FR");
@@ -430,12 +474,27 @@ const ACH=[];
  for(let n=1;n<D.picks.length;n++)add("pk"+n,`Fabriquer : ${D.picks[n].n}`,()=>S.pick,n);
  [1,5,25,100].forEach(n=>add("p"+n,`Faire ${n} prestige${n>1?"s":""}`,()=>S.prestiges,n));
  for(const k in D.ups){const u=D.ups[k];add("um"+k,`${u.n} au niveau maximum`,()=>lv(k),u.max)}
- [10,50,150,300].forEach(n=>add("q"+n,`Terminer ${n} quêtes`,()=>Object.values(S.q).reduce((a,b)=>a+b,0),n))})();
+ [10,50,150,300].forEach(n=>add("q"+n,`Terminer ${n} quêtes`,()=>Object.values(S.q).reduce((a,b)=>a+b,0),n));
+ [1,10,50,200].forEach(n=>add("c"+n,`Terminer ${n} contrat${n>1?"s":""}`,()=>S.ctDone||0,n))})();
 let toastT=0;
 function toast(t){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;void e.offsetWidth;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),3500)}
 function checkAch(){const nw=ACH.filter(a=>!S.ach[a.id]&&a.cur()>=a.t);if(!nw.length)return;nw.forEach(a=>S.ach[a.id]=1);sfx.up();save();
  toast(nw.length===1?"🏆 Succès : "+nw[0].txt:"🏆 "+nw.length+" succès débloqués")}
 let qCat=0,setCat=0,invCat=0,mkMode=0,lastUI=0;
+// ===== CONTRATS =====
+const ctLvl=()=>Math.min(10,Math.floor((S.ctDone||0)/5)),ctSlots=()=>3+(ctLvl()>=3?1:0)+(ctLvl()>=7?1:0);
+const ctOk=c=>!!(c&&c.need&&Object.keys(c.need).every(k=>have(k)>=c.need[k])),ctReady=()=>S.ct.some(ctOk);
+function ctGen(){const T=S.tier,L=ctLvl(),V=(60+40*T)*(1+.18*L),pool=Object.keys(D.ores).filter(k=>D.ores[k].t<=T),ing=Object.keys(D.recipes).filter(k=>D.recipes[k].t<=T),
+  rare=pool.filter(k=>D.ores[k].t>=Math.max(1,T-2)&&D.ores[k].t>=1),n=Math.min(3,1+Math.floor(Math.random()*3)+(L>=4?1:0)+(L>=8?1:0)),need={};
+ for(let i=0;i<n;i++){const useIng=ing.length&&Math.random()<.4+.03*L,hard=Math.random()<.07*L&&rare.length,list=useIng?ing:hard?rare:pool,k=list[Math.floor(Math.random()*list.length)];if(need[k])continue;
+  need[k]=Math.min(Math.max(2,Math.round(V/n/val(k))),useIng?30+5*L:Math.max(2,cap()))}
+ let tot=0;for(const k in need)tot+=need[k]*val(k);
+ return{need,coins:Math.max(5,Math.round(tot*1.4*(1+.03*L)))}}
+function ctFill(){let ch=false;if(!Array.isArray(S.ct))S.ct=[];
+ for(let i=0;i<ctSlots();i++){const c=S.ct[i];if(!c||(c.cd&&Date.now()>=c.cd)){S.ct[i]=ctGen();ch=true}}return ch}
+function ctDeliver(i){const c=S.ct[i];if(!ctOk(c)||!pay(c.need))return;const l0=ctLvl();S.coins=(S.coins||0)+c.coins;S.ctDone=(S.ctDone||0)+1;S.ct[i]={cd:Date.now()+90000};sfx.buy();
+ if(ctLvl()>l0)toast("📜 Réputation niveau "+ctLvl()+(ctLvl()===3||ctLvl()===7?" : une commande de plus !":""));save();render();hud()}
+function ctSkip(i){S.ct[i]={cd:Date.now()+45000};render()}
 // ===== MUSIQUE (fichier audio/musique.mp3 à côté du jeu) =====
 const SFXF={};
 function loadSfx(){if(!/^https?:$/.test(location.protocol))return;["coup","casse","achat","succes","lingot"].forEach(n=>{const a=new Audio();a.preload="auto";a.oncanplaythrough=()=>{a.ok=1};a.onerror=()=>{a.bad=1};a.src="audio/"+n+".mp3";SFXF[n]=a})}
@@ -483,7 +542,7 @@ function renderNow(){
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const qd=Object.values(S.q).reduce((a,b)=>a+b,0);
-  h+=setCats()+`<div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${row("Lingots fabriqués",nf(st.ing))}${row("Quêtes terminées",nf(qd))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
+  h+=setCats()+`<div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${row("Lingots fabriqués",nf(st.ing))}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
   const oo=Object.keys(D.ores).filter(k=>st.o[k]>0),ii=Object.keys(D.ingots).filter(k=>st.i[k]>0);
   h+=`<div class="card"><h3>Minerais cassés</h3>${oo.length?oo.map(k=>row(D.ores[k].n,nf(st.o[k]))).join(""):`<div class="mut">Rien pour l’instant.</div>`}</div>`;
   if(ii.length)h+=`<div class="card"><h3>Lingots fabriqués</h3>${ii.map(k=>row(D.ingots[k].n,nf(st.i[k]))).join("")}</div>`;
@@ -500,8 +559,14 @@ function renderNow(){
    return `<div class="card q${ok?" ok":""}"><b>${c.txt(tg)}</b><div class="tp" style="margin:6px 0"><i style="width:${cu/tg*100}%"></i></div><div class="row mut"><span>${fmt(cu)} / ${fmt(tg)}</span><span>+${rw} 🪙</span></div>${ok?`<div style="margin-top:8px"><button class="b" data-qr="${c.id}">Récupérer</button></div>`:""}</div>`}).join(""):`<div class="card mut">Plus de quête ici pour le moment. Débloque de nouveaux paliers pour en voir d’autres.</div>`;
  }
  if(tab==="inv"){
-  h+=`<div class="cats">${["Inventaire","Marché"].map((n,i)=>`<button class="cat${i===invCat?" on":""}" data-ic="${i}">${n}</button>`).join("")}</div>`;
+  h+=`<div class="cats">${["Inventaire","Marché","Contrats"].map((n,i)=>`<button class="cat${i===invCat?" on":""}" data-ic="${i}">${n}</button>`).join("")}</div>`;
   if(invCat===0)h+=`<div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips">${Object.keys(all).filter(k=>have(k)>0||(D.ores[k]&&D.ores[k].t<=S.tier)).map(k=>chip(k)).join("")}</div></div>`;
+  else if(invCat===2){ctFill();const lv=ctLvl(),now=Date.now();
+   h+=`<div class="card"><div class="row"><b>📜 Réputation niv. ${lv}/10</b><span class="mut">🪙 ${fmt(S.coins||0)}</span></div><div class="tp" style="margin:6px 0"><i style="width:${lv>=10?100:(S.ctDone%5)*20}%"></i></div><div class="mut">${lv>=10?"Niveau maximum":(S.ctDone%5)+" / 5 contrats pour le niveau suivant"} · +3 % de pièces par niveau · une commande de plus aux niveaux 3 et 7. Les commandes grossissent et demandent des ressources plus rares à chaque niveau.</div></div>`;
+   for(let i=0;i<ctSlots();i++){const c=S.ct[i];
+    if(!c||c.cd){h+=`<div class="card mut">Nouvelle commande dans ${Math.max(1,Math.ceil(((c&&c.cd||now)-now)/1000))} s…</div>`;continue}
+    h+=`<div class="card${ctOk(c)?" q ok":""}"><div class="chips">${Object.keys(c.need).map(k=>chip(k,c.need[k])).join("")}</div><div class="row" style="margin-top:8px"><b>Récompense : +${c.coins} 🪙</b></div><div style="margin-top:8px;display:flex;gap:8px"><button class="b" data-cd="${i}" ${ctOk(c)?"":"disabled"}>Livrer</button><button class="b" data-cs="${i}" style="background:var(--mut)">Abandonner</button></div></div>`}
+   h+=`<div class="mut" style="margin:4px 2px">Une nouvelle commande arrive 90 s après une livraison (45 s après un abandon).</div>`}
   else{
    h+=`<div class="card"><div class="row"><b>🪙 ${fmt(S.coins||0)} pièces</b><span class="mut">achat ×3 (+5 % par achat) · vente −3 % par vente</span></div><div class="chips" style="margin-top:8px"><button class="b" style="${mkMode?"opacity:.45":""}" data-mm="0">Vendre</button><button class="b" style="${mkMode?"":"opacity:.45"}" data-mm="1">Acheter</button></div></div>`;
    if(mkMode===0){const L=Object.keys(all).filter(k=>have(k)>=1);
@@ -513,7 +578,7 @@ function renderNow(){
  if(tab==="up"){
   h+=`<div class="cats">${CATN.map((n,i)=>{const any=i===3?(D.picks[S.pick+1]&&canPay(D.picks[S.pick+1].cost)):i===4?(D.tiers[S.tier+1]&&S.tb>=TBLK[S.tier+1]&&canPay(D.tiers[S.tier+1].cost)):Object.keys(D.ups).some(k=>CAT[k]===i&&D.ups[k].t<=S.tier&&lv(k)<D.ups[k].max&&canPay(D.ups[k].cost(lv(k))));return `<button class="cat${i===upCat?" on":""}" data-uc="${i}">${n}${any?" •":""}</button>`}).join("")}</div><div class="mut" style="margin:0 2px 8px">Touche une amélioration à bordure verte pour l’acheter.</div><div class="tiles">`;
   for(const k in D.ups){if(CAT[k]!==upCat)continue;const u=D.ups[k],l=lv(k),lock=u.t>S.tier,mx=l>=u.max,c=u.cost(l),can=!lock&&!mx&&canPay(c);
-   h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?"🔒":UI[k]}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
+   h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?"🔒":upIco(k)}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
    (lock?`<span class="mut">Palier « ${D.tiers[u.t].n} »</span>`:mx?`<span class="mut">Niveau max</span>`:costH(c))+`</button>`}
   h+=`</div>`;
   if(upCat===3){const p=D.picks[S.pick],n=D.picks[S.pick+1];
@@ -538,6 +603,8 @@ function renderNow(){
   h+=`<div class="card"><h3>Musique</h3><div class="mut">${!MUS?"Disponible quand le jeu est ouvert depuis son lien en ligne.":MUS.bad?"Fichier introuvable : mets musique.mp3 dans un dossier audio/ à côté du jeu.":"Fichier trouvé."}</div><div class="chips" style="margin-top:8px"><button class="b" data-mu="1">${S.mus?"Musique : activée":"Musique : coupée"}</button><button class="b" data-mv="-1">−</button><span class="chip">Volume ${Math.round(S.mvol*100)} %</span><button class="b" data-mv="1">+</button></div></div>`;
   const sf=Object.keys(SFXF).filter(k=>SFXF[k].ok);
   h+=`<div class="card"><h3>Effets sonores</h3><div class="mut">${!MUS&&!Object.keys(SFXF).length?"Sons personnalisés disponibles quand le jeu est ouvert depuis son lien en ligne.":sf.length?"Sons personnalisés trouvés : "+sf.join(", ")+".":"Sons du jeu par défaut. Tu peux les remplacer avec audio/coup.mp3, casse.mp3, achat.mp3, succes.mp3, lingot.mp3."}</div><div class="chips" style="margin-top:8px"><button class="b" data-sn="1">${S.snd?"Effets : activés":"Effets : coupés"}</button><button class="b" data-sv="-1">−</button><span class="chip">Volume ${Math.round(S.svol*100)} %</span><button class="b" data-sv="1">+</button></div></div>`;
+  h+=`<div class="card"><h3>Aide</h3><div class="mut">Un petit guide qui présente chaque onglet.</div><div style="margin-top:8px"><button class="b" data-tu="1">Revoir le didacticiel</button></div></div>`;
+  h+=`<div class="card"><h3>Donner un avis</h3><div class="mut">Écris ce qui est trop facile, trop dur ou pas clair. Ton palier et ton temps de jeu sont ajoutés automatiquement.</div><textarea id="fbt" placeholder="Ton avis ici"></textarea><div class="chips" style="margin-top:8px"><button class="b" data-fb="1">Envoyer mon avis</button><button class="b" data-fg="1" style="background:var(--mut)">Ticket GitHub</button></div></div>`;
   const arm=Date.now()-resetArm<5000;
   h+=`<div class="card"><h3>Zone de test</h3><div class="mut">Efface toute la progression (ressources, améliorations, prestige). Les réglages son, vibration et thème sont gardés.</div><div style="margin-top:8px"><button class="b bad" data-rs="1">${arm?"Confirmer : tout effacer":"Tout remettre à zéro"}</button></div></div>`;
  }
@@ -551,6 +618,14 @@ document.addEventListener("click",e=>{
  if(d.sv){S.svol=Math.min(1,Math.max(0,Math.round((S.svol+.1*+d.sv)*10)/10));save();render();sfx.buy();return}
  if(d.mu){S.mus=S.mus?0:1;if(S.mus)startMus();else if(MUS)MUS.pause();save();render();return}
  if(d.mv){S.mvol=Math.min(1,Math.max(0,Math.round((S.mvol+.1*+d.mv)*10)/10));if(MUS)MUS.volume=S.mvol;save();render();return}
+ if(d.fb){fbSend();return}
+ if(d.fg){fbGit();return}
+ if(d.tu){tutoShow(0);return}
+ if(d.tun){tutoI>=TUT.length-1?tutoEnd():tutoShow(tutoI+1);return}
+ if(d.tub){tutoShow(Math.max(0,tutoI-1));return}
+ if(d.tus){tutoEnd();return}
+ if(d.cd!==undefined){ctDeliver(+d.cd);return}
+ if(d.cs!==undefined){ctSkip(+d.cs);return}
  if(d.ic!==undefined){invCat=+d.ic;render();return}
  if(d.mm!==undefined){mkMode=+d.mm;render();return}
  if(d.ms){const[a,b]=d.ms.split(":");sell(a,b);return}
@@ -575,10 +650,10 @@ function loop(t){try{loopBody(t)}catch(e){console.error(e)}requestAnimationFrame
 function loopBody(t){
  const dt=Math.min(.25,(t-(last||t))/1000);last=t;S.stats.time=(S.stats.time||0)+dt;
  if(lv("auto")&&blk&&blk.hp<1e8){acc+=dt*.25*lv("auto");while(acc>=1){acc--;qt=1;hit(1);qt=0}}
- tickJob();
+ tickJob();if(t-lastUI>2000){lastUI=t;if(ctFill())hud();if(tab==="inv"&&invCat===2)render(true)}
  if(tab==="forge")S.jobs.forEach((j,i)=>{const jp=$("#jp"+i);if(jp)jp.style.width=Math.min(100,100-(j.end-Date.now())/dur(j.id)*100)+"%"});
 }
-load();if(S.theme)document.documentElement.dataset.theme=S.theme;
+load();if(S.theme)document.documentElement.dataset.theme=S.theme;if(!S.tuto)setTimeout(()=>tutoShow(0),700);
 S.depth=Math.min(S.depth,S.tier);
 offline();
 spawn();renderNav();render();loadArt();initMusic();loadSfx();
