@@ -260,7 +260,7 @@ presTier:3,cap:100};
 })();
 const all=Object.assign({},D.ores,D.ingots);
 const KEY="miniminer_v1";
-const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,ct:[],ctDone:0,tuto:0,rel:{ok:{},own:{},act:""},mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
+const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,ct:[],ctDone:0,tuto:0,fq:1,rel:{ok:{},own:{},act:""},mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
 let S=fresh(),blk=null,last=0,acc=0,tab="mine";
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const have=k=>S.res[k]||0, lv=k=>S.up[k]||0, pl=k=>S.pl[k]||0;
@@ -274,7 +274,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh
 function resetAll(){const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+function fix(){if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
@@ -413,8 +413,7 @@ const rc=r=>{const o={};for(const k in r.cost)o[k]=RA("braise")?Math.ceil(r.cost
 const ecoP=()=>Math.min(.9,.06*lv("eco"));
 function ecoRefund(r){if(Math.random()>=ecoP())return 0;for(const k in r.cost){const v=have(k)+r.cost[k];S.res[k]=D.ores[k]?Math.min(v,Math.max(cap(),have(k))):v}S.stats.eco=(S.stats.eco||0)+1;return 1}
 const slots=()=>1+lv("slots");
-function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S.tier)return;const rr=rc(r);let n=1;
- if(all){n=Infinity;for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,99)}
+function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S.tier)return;const rr=rc(r);const q=S.fq==="max"?99:(+S.fq||1);let n=Infinity;for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,q,99);
  if(!(n>=1))return;const c={};for(const k in rr)c[k]=rr[k]*n;
  if(!pay(c))return;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render()}
 function tickJob(){let done=0;
@@ -430,7 +429,7 @@ function soulGain(){return Math.floor(Math.sqrt(S.run/400)*(1+.1*pl("soul"))*(1+
 function doPrestige(){
  const g=soulGain();if(S.tier<D.presTier||g<1)return;
  if(!confirm("Prestige : +"+g+" pierres d’âme. Ressources, pioches, améliorations et profondeur seront réinitialisées. Continuer ?"))return;
- const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,theme:S.theme,snd:S.snd,vib:S.vib};
+ const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,fq:S.fq,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
  S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
  spawn();save();render();
@@ -460,7 +459,7 @@ const TUT=[
 {t:"mine",h:"Bienvenue dans Mini Miner !",x:"Touche le bloc pour le frapper. Quand il se brise, il te donne du minerai. En haut, tu vois ta profondeur, ta pioche, tes dégâts et ton butin."},
 {t:"mine",h:"Le stockage",x:"Chaque minerai est limité à 100 au départ : ce qui dépasse est perdu. Dépense-le, ou améliore « Stockage ». Le mineur automatique (dans « Amélio. ») frappe aussi à ta place, même quand tu es parti."},
 {t:"inv",h:"Sac : inventaire, marché, contrats",x:"Tu y vois tout ce que tu possèdes. Le marché te laisse vendre ton surplus contre des pièces et acheter ce qui te manque. Les contrats sont des commandes payées en pièces : plus tu en livres, plus ta réputation monte."},
-{t:"forge",h:"La forge",x:"Elle transforme les minerais en lingots : cuivre, fer, or, acier, puis les alliages bronze, électrum et étherium. « Tout fabriquer » en lance plusieurs à la suite. Des fours supplémentaires se débloquent plus loin."},
+{t:"forge",h:"La forge",x:"Elle transforme les minerais en lingots : cuivre, fer, or, acier, puis les alliages bronze, électrum et étherium. Choisis ×1, ×5, ×10, ×25 ou Max en haut de l’écran : la quantité s’applique à toutes les recettes. Des fours supplémentaires se débloquent plus loin."},
 {t:"up",h:"Améliorations",x:"Cinq catégories : Minage, Mineur, Forge, Pioche et Paliers. Une bordure verte veut dire que tu peux acheter. Pour descendre au palier suivant, il faut les ressources et un nombre de blocs cassés."},
 {t:"quest",h:"Quêtes et succès",x:"Les quêtes donnent des pièces. Les succès donnent +1 % de dégâts et de ressources chacun, pour toujours. Un point vert sur l’onglet veut dire qu’une récompense t’attend."},
 {t:"pres",h:"Prestige et reliques",x:"Dès le palier Grottes, le prestige te fait recommencer avec des bonus permanents payés en pierres d’âme. L’onglet « Reliques » propose des objets à débloquer puis acheter en pierres d’âme : une seule active à la fois, avec un point fort et un point faible."},
@@ -574,12 +573,12 @@ function renderNow(){
  }
  let h="";
  if(tab==="forge"){
-  h+=`<div class="card"><h3>Forge</h3><div class="mut">Transforme tes minerais en lingots.</div>`;
+  h+=`<div class="card"><h3>Forge</h3><div class="mut">Transforme tes minerais en lingots. Choisis la quantité, elle s’applique à toutes les recettes.</div><div class="chips" style="margin-top:8px">${[1,5,10,25,"max"].map(q=>`<button class="b${String(S.fq)===String(q)?"":" alt"}" style="${String(S.fq)===String(q)?"":"opacity:.55"}" data-fq="${q}">${q==="max"?"Max":"×"+q}</button>`).join("")}</div>`;
   h+=`<div class="mut" style="margin-top:6px">Fours : ${S.jobs.length}/${slots()}</div>`;S.jobs.forEach((j,i)=>{h+=`<div class="mut" style="margin-top:8px">${D.ingots[j.id].n}${j.left?" · "+j.left+" en attente":""}</div><div class="prog"><i id="jp${i}"></i></div>`});
   h+=`</div>`;
   for(const id in D.recipes){const r=D.recipes[id];
    if(r.t>S.tier){h+=`<div class="card mut">🔒 ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
-   h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}${lv("eco")?`<div class="mut" style="margin-top:6px">♻️ ${Math.round(ecoP()*100)} % de chance de récupérer ces ingrédients</div>`:""}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer</button>${nmax(r)>=2?` <button class="b" data-fa="${id}" ${S.jobs.length>=slots()?"disabled":""}>Tout fabriquer (×${Math.min(99,nmax(r))})</button>`:""}</div></div>`}
+   h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}${lv("eco")?`<div class="mut" style="margin-top:6px">♻️ ${Math.round(ecoP()*100)} % de chance de récupérer ces ingrédients</div>`:""}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer ×${Math.max(1,Math.min(S.fq==="max"?99:(+S.fq||1),nmax(r),99))}</button>${nmax(r)>(S.fq==="max"?99:(+S.fq||1))&&S.fq!=="max"?` <span class="mut">(jusqu’à ${Math.min(99,nmax(r))})</span>`:""}</div></div>`}
  }
  if(tab==="pres"&&prCat===1){
   checkRel();const own=REL.filter(r=>S.rel.own[r.id]).length;
@@ -689,7 +688,7 @@ document.addEventListener("click",e=>{
  if(d.ok){const a=$("#away");if(a)a.remove();return}
  if(d.un){selUp=selUp===d.un?null:d.un;render();return}
  if(d.t){tab=d.t;renderNav();$("#m").innerHTML="";render();return}
- if(d.f)startJob(d.f);else if(d.fa)startJob(d.fa,1);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
+ if(d.fq){S.fq=d.fq==="max"?"max":+d.fq;save();render();return}if(d.f)startJob(d.f);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
  else if(d.t1)buyTier();else if(d.d!==undefined){S.depth=+d.d;spawn();render()}
  else if(d.ra)actRel(d.ra);else if(d.rb)buyRel(d.rb);else if(d.pr)doPrestige();else if(d.p)buyPres(d.p);
  else if(d.x){$("#ta").value=exp();$("#ta").select();$("#msg").textContent="Copie ce texte pour sauvegarder ta partie."}
