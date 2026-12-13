@@ -227,7 +227,7 @@ picks:[
 {n:"Pioche de mithril",d:46,cost:{coins:9000,ing_steel:20,ing_ether:5,ing_electrum:12,mithril:8,glacite:10}},
 {n:"Pioche stellaire",d:60,cost:{coins:20000,ing_ether:8,ing_electrum:20,astrium:6,meteorite:12,mithril:10}}],
 ups:{
-speed:{n:"Vitesse de frappe",d:"-8 % de délai entre les coups",max:14,t:0,cost:l=>B(l,[[["stone",30,15],["ing_copper",2,2]],[["stone",60,10],["ing_iron",2,1],["crystal",2,1]],[["ing_iron",4,1],["ing_gold",2,1],["quartz",3,1]],[["ing_gold",6,1],["amethyst",4,1]]])},
+speed:{n:"Vitesse de frappe",d:"-8 % de délai entre les coups",max:7,t:0,cost:l=>B(l,[[["stone",30,15],["ing_copper",2,2]],[["stone",60,10],["ing_iron",2,1],["crystal",2,1]],[["ing_iron",4,1],["ing_gold",2,1],["quartz",3,1]],[["ing_gold",6,1],["amethyst",4,1]]])},
 yield:{n:"Rendement",d:"+10 % de ressources par bloc (+5 % après le niveau 15)",max:30,t:0,cost:l=>B(l,[[["stone",50,20],["ing_copper",3,2]],[["stone",80,15],["ing_iron",3,1],["crystal",3,1]],[["ing_iron",5,1],["ing_gold",3,1],["quartz",4,1]],[["ing_gold",6,1],["amethyst",4,1],["ruby",1,1]]])},
 store:{n:"Stockage",d:"+50 de capacité par ressource",max:30,t:0,cost:l=>B(l,[[["stone",30,15],["ing_copper",1,1]],[["stone",50,15],["ing_iron",2,1]],[["ing_iron",4,1],["quartz",2,1]],[["ing_gold",4,1],["amethyst",2,1],["ruby",1,1]]])},
 auto:{n:"Mineur automatique",d:"+0,25 coup/seconde",max:20,t:1,cost:l=>B(l,[[["ing_copper",5,3],["coal",20,10]],[["ing_iron",3,1],["coal",40,8]],[["ing_iron",6,1],["ing_gold",2,1],["coal",50,5]],[["ing_gold",5,1],["quartz",5,1],["ing_steel",2,1]]])},
@@ -270,7 +270,7 @@ const KEY="miniminer_v1";
 const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,run:0,jobs:[],tb:0,coins:0,ct:[],ctDone:0,tuto:0,fq:1,buffs:{},pcd:{},rel:{ok:{},own:{},act:""},mk:{},sk:{},ach:{},stats:{blocks:0,taps:0,ing:0,o:{},i:{}},q:{},theme:"",snd:1,vib:1});
 let S=fresh(),blk=null,last=0,acc=0,tab="mine";
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const have=k=>k==="coins"?(S.coins||0):(S.res[k]||0), lv=k=>S.up[k]||0, pl=k=>S.pl[k]||0;
+const have=k=>k==="coins"?(S.coins||0):(S.res[k]||0), lv=k=>Math.min(S.up[k]||0,D.ups[k]?D.ups[k].max:1e9), pl=k=>S.pl[k]||0;
 const cap=()=>(D.cap+50*lv("store"))*(RA("aimant")?2:1);
 const canPay=c=>Object.keys(c).every(k=>have(k)>=c[k]);
 function pay(c){if(!canPay(c))return false;for(const k in c){if(k==="coins")S.coins=(S.coins||0)-c[k];else S.res[k]-=c[k]}return true}
@@ -601,7 +601,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="62";
+const VERSION="63";
 const ATELIER=false;
 const fCats=()=>!ATELIER?"":`<div class="cats">${["Fonderie","Atelier"].map((n,i)=>`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`).join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
