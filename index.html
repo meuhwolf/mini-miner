@@ -237,7 +237,7 @@ crit:{n:"Coup critique",d:"+4 % de chance de coup double",max:15,t:2,cost:l=>B(l
 pow:{n:"Force de pioche",d:"+5 % de dégâts",max:30,t:1,cost:l=>B(l,[[["stone",40,20],["ing_iron",1,2]],[["ing_iron",4,1],["crystal",3,1],["ing_gold",1,1]],[["ing_gold",4,1],["quartz",4,1],["ing_steel",2,1]],[["ing_steel",4,1],["amethyst",3,1],["ruby",1,1]]])},
 autod:{n:"Force du mineur",d:"+5 % de la puissance du mineur (50 % au départ)",max:10,t:1,cost:l=>B(l,[[["ing_copper",4,3],["coal",15,8]],[["ing_iron",3,1],["coal",35,5],["crystal",2,1]],[["ing_gold",3,1],["ing_steel",2,1],["quartz",3,1]],[["ing_steel",5,1],["amethyst",3,1],["emerald",1,1]]])},
 eco:{n:"Fonte économe",d:"+6 % de chance de récupérer les ingrédients après chaque lingot",max:12,t:3,cost:l=>B(l,[[["ing_iron",6,3],["ing_gold",2,2],["coal",30,10]],[["ing_steel",3,1],["ing_gold",6,1],["quartz",4,1]],[["ing_steel",6,1],["amethyst",4,1],["ruby",1,1]]])},
-slots:{n:"Fours supplémentaires",d:"+1 lingot fabriqué en même temps",max:5,t:3,cost:l=>[{ing_copper:60,ing_iron:50,ing_gold:12,crystal:30,coal:100},{ing_copper:60,ing_iron:60,ing_gold:15,crystal:30},{ing_steel:15,ing_gold:35,quartz:30,amethyst:15},{ing_electrum:30,ing_bronze:40,sapphire:12,ing_steel:25},{ing_ether:6,ing_electrum:40,diamond:10,volcanic:25}][l]}},
+slots:{n:"Fours supplémentaires",d:"+1 four : une fabrication de plus en parallèle",max:5,t:3,cost:l=>[{ing_copper:60,ing_iron:50,ing_gold:12,crystal:30,coal:100},{ing_copper:60,ing_iron:60,ing_gold:15,crystal:30},{ing_steel:15,ing_gold:35,quartz:30,amethyst:15},{ing_electrum:30,ing_bronze:40,sapphire:12,ing_steel:25},{ing_ether:6,ing_electrum:40,diamond:10,volcanic:25}][l]}},
 pres:{
 yield:{n:"Veine d’âme",d:"+10 % de ressources par niveau",max:12,cost:l=>Math.ceil(3*Math.pow(1.5,l))},
 dmg:{n:"Pioche spectrale",d:"+10 % de dégâts par niveau",max:12,cost:l=>Math.ceil(3*Math.pow(1.5,l))},
@@ -601,7 +601,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="61";
+const VERSION="62";
 const ATELIER=false;
 const fCats=()=>!ATELIER?"":`<div class="cats">${["Fonderie","Atelier"].map((n,i)=>`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`).join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
