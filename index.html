@@ -27,6 +27,7 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .invl .invr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:2px 10px;padding:9px 0;border-top:1px solid #ffffff12}.invl .invr:first-of-type{border-top:0}.invr .dot{width:30px;height:30px;border-radius:7px}.invr .nm{font-size:16px}.invr .qt{font-size:17px;font-weight:700;text-align:right}.invr .qt small{font-size:12px;font-weight:400;opacity:.65}.invr .tp{grid-column:2/4;height:5px;margin:0}.invr.full .qt{color:#cfa5ff}.invr.zero{opacity:.45}
 .chip{display:inline-flex;align-items:center;gap:5px;background:#0003;border:1px solid var(--bd);border-radius:20px;padding:3px 9px 3px 5px;font-size:13px}
+.drow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 6px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:#0003;color:inherit;font:inherit;font-size:15px}.drow .dn{font-weight:700;min-width:105px}.drow .di{display:flex;gap:4px;flex:1;flex-wrap:wrap}.drow .di .dot{width:24px;height:24px}.drow .dh{opacity:.7;font-size:13px}.drow.on{border-color:#ffb84d;background:linear-gradient(#a8620f,#6b3d08);box-shadow:0 0 10px #ffb84d55}.drow.lock{opacity:.4}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
 .ing{border-radius:2px;border:0}
@@ -354,7 +355,7 @@ let artLast=0,ART_ALL=[];
 function loadArt(force){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
- const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
+ const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages","icone-cadenas"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
  for(let i=0;i<D.tiers.length;i++)names.push("fond-"+i);
  for(let i=0;i<D.picks.length;i++)names.push("pioche-"+i);
  names.push("bloc-dore");for(const k in D.ores)names.push("bloc-"+k,"icone-"+k,"bloc-dore-"+k);
@@ -479,6 +480,7 @@ const costH=c=>`<div class="chips">${Object.keys(c).map(k=>chip(k,c[k])).join(""
 const TABS=[["mine","Mine","⛰️"],["inv","Sac","🎒"],["forge","Forge","🔥"],["up","Amélio.","⬆️"],["quest","Quêtes","📜"],["pres","Prestige","✨"]];
 const dust=()=>Array.from({length:14},(_,i)=>`<i class="dust" style="left:${(i*37+8)%96}%;animation-delay:${-(i*1.7)}s;animation-duration:${7+(i%5)*2}s"></i>`).join("");
 const navImg=t=>art("icone-nav-"+t)||(t==="inv"?art("icone-inventaire"):null);
+const LOCK=()=>{const a=art("icone-cadenas");return a?`<img src="${a}" alt="" style="width:1.1em;height:1.1em;object-fit:contain;vertical-align:-.2em">`:"🔒"};
 const upIco=k=>{const a=art("icone-up-"+k);return a?`<img src="${a}" alt="" style="width:72%;height:72%;object-fit:contain">`:UI[k]};
 function renderNav(){$("#nav").innerHTML=TABS.map(t=>{const im=navImg(t[0]);return `<button class="${t[0]===tab?"on":""}${tutoI>=0&&TUT[tutoI].t===t[0]?" tuto":""}" data-t="${t[0]}"><span class="ic${im?" im":""}">${im?`<img src="${im}" alt="">`:t[2]}</span>${t[1]}</button>`}).join("")}
 let lastSoft=0,softT=0;
@@ -601,7 +603,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="64";
+const VERSION="67";
 const ATELIER=false;
 const fCats=()=>!ATELIER?"":`<div class="cats">${["Fonderie","Atelier"].map((n,i)=>`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`).join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
@@ -620,7 +622,7 @@ function renderNow(){
  let h="";
  if(ATELIER&&tab==="forge"&&fCat===1){
   h+=fCats()+`<div class="card"><h3>Atelier</h3><div class="mut">Transforme tes surplus en potions : un bonus temporaire, puis il faut attendre la même durée avant de pouvoir refaire la même. Une seule potion peut être active à la fois. Ils ne comptent pas quand tu es hors ligne.</div></div>`;
-  for(const x of POT){if(S.tier<x.t){h+=`<div class="card mut">🔒 ${x.i} ${x.n} — palier « ${D.tiers[x.t].n} »</div>`;continue}
+  for(const x of POT){if(S.tier<x.t){h+=`<div class="card mut">${LOCK()} ${x.i} ${x.n} — palier « ${D.tiers[x.t].n} »</div>`;continue}
    const c=x.cost(),on=pb(x.id),cd=Date.now()<(S.pcd[x.id]||0);
    h+=`<div class="card${on?" ok":""}"><div class="row"><b>${x.i} ${x.n}</b><span class="mut">${Math.round(x.dur/60*10)/10} min</span></div><div>${x.d}</div>${costH(c)}<div style="margin-top:8px"><button class="b" data-pb="${x.id}" ${cd||!canPay(c)||anyPot()?"disabled":""}>${on?`Actif · <span data-pt="${x.id}">${mmss(S.buffs[x.id]-Date.now())}</span>`:cd?`Repos · <span data-cd="${x.id}">${mmss(S.pcd[x.id]-Date.now())}</span>`:(anyPot()?"Une à la fois":"Préparer")}</button></div></div>`}
  }
@@ -629,14 +631,14 @@ function renderNow(){
   h+=`<div class="mut" style="margin-top:6px">Fours : ${S.jobs.length}/${slots()}</div>`;S.jobs.forEach((j,i)=>{h+=`<div class="mut" style="margin-top:8px">${D.ingots[j.id].n}${j.left?" · "+j.left+" en attente":""}</div><div class="prog"><i id="jp${i}"></i></div>`});
   h+=`</div>`;
   for(const id in D.recipes){const r=D.recipes[id];
-   if(r.t>S.tier){h+=`<div class="card mut">🔒 ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
+   if(r.t>S.tier){h+=`<div class="card mut">${LOCK()} ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
    h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}${lv("eco")?`<div class="mut" style="margin-top:6px">♻️ ${Math.round(ecoP()*100)} % de chance de récupérer ces ingrédients</div>`:""}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer ×${Math.max(1,Math.min(S.fq==="max"?99:(+S.fq||1),nmax(r),99))}</button>${nmax(r)>(S.fq==="max"?99:(+S.fq||1))&&S.fq!=="max"?` <span class="mut">(jusqu’à ${Math.min(99,nmax(r))})</span>`:""}</div></div>`}
  }
  if(tab==="pres"&&prCat===1){
   checkRel();const own=REL.filter(r=>S.rel.own[r.id]).length;
   h+=presCats()+`<div class="card"><h3>Reliques</h3><div class="mut">Remplis l’objectif d’une relique pour pouvoir l’acheter avec tes pierres d’âme (<b>${S.souls}</b> disponibles). Une fois achetée, elle est à toi pour toujours, même après un prestige. Une seule relique peut être active à la fois, et tu peux en changer quand tu veux. Chacune a un point fort et un point faible.</div></div>`;
   for(const r of REL){const ok=S.rel.ok[r.id],own=S.rel.own[r.id],on=S.rel.act===r.id;
-   h+=`<div class="card${on?" ok":""}"><div class="row"><b>${r.i} ${r.n}</b><span class="mut">${on?"✔ Active":own?"Possédée":ok?"Objectif atteint":"Verrouillée"}</span></div><div style="margin-top:6px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div>${ok||own?"":`<div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`}<div style="margin-top:8px">${own?`<button class="b" data-rla="${r.id}">${on?"Désactiver":"Activer"}</button>`:`<button class="b" data-rlb="${r.id}" ${ok&&S.souls>=r.cost?"":"disabled"}>${ok?r.cost+" pierres d’âme":"🔒 "+r.cost+" pierres d’âme"}</button>`}</div></div>`}
+   h+=`<div class="card${on?" ok":""}"><div class="row"><b>${r.i} ${r.n}</b><span class="mut">${on?"✔ Active":own?"Possédée":ok?"Objectif atteint":"Verrouillée"}</span></div><div style="margin-top:6px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div>${ok||own?"":`<div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`}<div style="margin-top:8px">${own?`<button class="b" data-rla="${r.id}">${on?"Désactiver":"Activer"}</button>`:`<button class="b" data-rlb="${r.id}" ${ok&&S.souls>=r.cost?"":"disabled"}>${ok?r.cost+" pierres d’âme":LOCK()+" "+r.cost+" pierres d’âme"}</button>`}</div></div>`}
  }
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
@@ -681,7 +683,7 @@ function renderNow(){
  if(tab==="up"){
   h+=`<div class="cats">${CATN.map((n,i)=>{const any=i===3?(D.picks[S.pick+1]&&canPay(D.picks[S.pick+1].cost)):i===4?(D.tiers[S.tier+1]&&S.tb>=TBLK[S.tier+1]&&canPay(D.tiers[S.tier+1].cost)):Object.keys(D.ups).some(k=>CAT[k]===i&&D.ups[k].t<=S.tier&&lv(k)<D.ups[k].max&&canPay(D.ups[k].cost(lv(k))));return `<button class="cat${i===upCat?" on":""}${any?" ping":""}" data-uc="${i}">${n}</button>`}).join("")}</div><div class="mut" style="margin:0 2px 8px">Touche une amélioration à bordure verte pour l’acheter.</div><div class="tiles">`;
   for(const k in D.ups){if(CAT[k]!==upCat)continue;const u=D.ups[k],l=lv(k),lock=u.t>S.tier,mx=l>=u.max,c=u.cost(l),can=!lock&&!mx&&canPay(c);
-   h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?"🔒":upIco(k)}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
+   h+=`<button class="tile${can?" can":""}${lock?" lock":""}${mx?" max":""}" data-u="${k}"><span class="trow2"><span class="orb">${lock?LOCK():upIco(k)}<b>${l}</b></span><span class="tt">${u.n}</span></span><span class="td">${u.d}</span><span class="tp"><i style="width:${l/u.max*100}%"></i></span>`+
    (lock?`<span class="mut">Palier « ${D.tiers[u.t].n} »</span>`:mx?`<span class="mut">Niveau max</span>`:costH(c))+`</button>`}
   h+=`</div>`;
   if(upCat===3){const p=D.picks[S.pick],n=D.picks[S.pick+1];
@@ -689,15 +691,24 @@ function renderNow(){
    h+=n?`<div class="card"><div class="row"><b>${n.n}</b><span class="mut">${n.d} dégâts</span></div>${costH(n.cost)}<div style="margin-top:8px"><button class="b" data-pk="1" ${canPay(n.cost)?"":"disabled"}>Fabriquer</button></div></div>`:`<div class="card mut">Pioche maximale atteinte.</div>`}
   if(upCat===4){
   S.depth=Math.min(S.depth,S.tier);
-  h+=`<div class="card"><h3>Profondeur active</h3><div class="chips">${D.tiers.slice(0,S.tier+1).map((t,i)=>`<button class="b" style="${i===S.depth?"":"opacity:.45"}" data-d="${i}">${t.n}</button>`).join("")}</div><div class="mut" style="margin-top:6px">Plus profond = blocs plus résistants (+40 % de PV par palier).</div></div>`;
   const n=D.tiers[S.tier+1];
-  h+=n?`<div class="card"><div class="row"><b>Prochain : ${n.n}</b><span class="mut">palier ${S.tier+1}/${D.tiers.length-1}</span></div>${costH(n.cost)}<div class="row" style="margin-top:8px"><span>Blocs à casser dans ce palier</span><b>${fmt(Math.min(S.tb,TBLK[S.tier+1]))} / ${fmt(TBLK[S.tier+1])}</b></div><div class="tp" style="margin-top:4px"><i style="width:${Math.min(100,S.tb/TBLK[S.tier+1]*100)}%"></i></div><div style="margin-top:8px"><button class="b" data-t1="1" ${canPay(n.cost)&&S.tb>=TBLK[S.tier+1]?"":"disabled"}>Débloquer</button></div></div>`:`<div class="card mut">Tous les paliers sont débloqués.</div>`;
+  if(n){const ks=Object.keys(n.cost),mis=ks.filter(k=>have(k)<n.cost[k]),okk=ks.filter(k=>have(k)>=n.cost[k]),blk=S.tb>=TBLK[S.tier+1],can=mis.length===0&&blk;
+   h+=`<div class="card"><div class="row"><b>Prochain : ${n.n}</b><span class="mut">palier ${S.tier+1}/${D.tiers.length-1}</span></div><div style="margin:8px 0"><button class="b" data-t1="1" ${can?"":"disabled"}>Débloquer</button></div>`+
+    (mis.length?`<div class="mut" style="margin-bottom:4px">Il te manque :</div><div class="chips">${mis.map(k=>chip(k,n.cost[k])).join("")}</div>`:"")+
+    (ks.some(k=>D.ores[k]&&n.cost[k]>cap())?`<div class="mut" style="margin-top:6px;color:#cfa5ff">📦 Ce coût dépasse ton stockage (${cap()} max). Améliore « Stockage » d’abord.</div>`:"")+
+    (okk.length?`<details style="margin-top:8px"><summary class="mut">✔ ${okk.length} ressource${okk.length>1?"s":""} prête${okk.length>1?"s":""}</summary><div class="chips" style="margin-top:6px">${okk.map(k=>chip(k,n.cost[k])).join("")}</div></details>`:"")+
+    `<div class="row" style="margin-top:8px"><span>Blocs à casser dans ce palier</span><b>${fmt(Math.min(S.tb,TBLK[S.tier+1]))} / ${fmt(TBLK[S.tier+1])}</b></div><div class="tp" style="margin-top:4px"><i style="width:${Math.min(100,S.tb/TBLK[S.tier+1]*100)}%"></i></div></div>`}
+  else h+=`<div class="card mut">Tous les paliers sont débloqués.</div>`;
+  h+=`<div class="card"><h3>Profondeur active</h3><div class="mut" style="margin-bottom:8px">Touche un palier pour y miner. Plus profond = blocs plus résistants (+40 % de PV par palier).</div>`+D.tiers.map((t,i)=>{
+   if(i>S.tier)return `<div class="drow lock"><span>${LOCK()} ${t.n}</span></div>`;
+   const nw=Object.keys(D.ores).filter(k=>D.ores[k].t===i);
+   return `<button class="drow${i===S.depth?" on":""}" data-d="${i}"><span class="dn">${t.n}</span><span class="di">${nw.map(k=>`<i class="dot" title="${D.ores[k].n}" style="background:url(${tex(k)}) center/cover"></i>`).join("")}</span></button>`}).join("")+`</div>`;
   }
  }
  if(tab==="pres"&&prCat===0){
   h+=presCats();const _bk=bkInfo();if(_bk)h+=`<div class="card"><h3>Annuler le dernier ${_bk.why}</h3><div class="mut">Tu peux revenir à ta partie telle qu’elle était juste avant, pendant 7 jours.</div><div style="margin-top:8px"><button class="b" data-undo="1">Revenir en arrière</button></div></div>`;const g=soulGain(),ok=S.tier>=D.presTier&&g>=1;
   h+=`<div class="card"><h3>Prestige</h3><div class="mut">Pierres d’âme : <b>${S.souls}</b> · prestiges : ${S.prestiges}</div>`;
-  h+=S.tier<D.presTier?`<div class="mut" style="margin-top:6px">🔒 Atteins le palier « ${D.tiers[D.presTier].n} » pour le débloquer.</div>`:`<div style="margin:8px 0">Gain actuel : <b>+${g}</b> pierres d’âme</div><div class="mut" style="margin-bottom:8px">Bonus de profondeur : <b>+${25*Math.max(0,S.tier-D.presTier)} %</b> (+25 % par palier au-delà de « ${D.tiers[D.presTier].n} »)</div><button class="b" data-pr="1" ${ok?"":"disabled"}>Faire un prestige</button>`;
+  h+=S.tier<D.presTier?`<div class="mut" style="margin-top:6px">${LOCK()} Atteins le palier « ${D.tiers[D.presTier].n} » pour le débloquer.</div>`:`<div style="margin:8px 0">Gain actuel : <b>+${g}</b> pierres d’âme</div><div class="mut" style="margin-bottom:8px">Bonus de profondeur : <b>+${25*Math.max(0,S.tier-D.presTier)} %</b> (+25 % par palier au-delà de « ${D.tiers[D.presTier].n} »)</div><button class="b" data-pr="1" ${ok?"":"disabled"}>Faire un prestige</button>`;
   h+=`</div>`;
   if(S.prestiges>0||S.souls>0)for(const k in D.pres){const u=D.pres[k],c=u.cost(pl(k)),mx=pl(k)>=u.max;h+=`<div class="card"><div class="row"><b>${u.n}</b><span class="mut">niv. ${pl(k)} / ${u.max}</span></div><div class="mut">${u.d}</div><div style="margin-top:8px"><button class="b" data-p="${k}" ${!mx&&S.souls>=c?"":"disabled"}>${mx?"Niveau max":c+" pierres d’âme"}</button></div></div>`}
  }
