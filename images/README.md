@@ -11,9 +11,8 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 - [ ] `icone-nav-forge.png` : onglet Forge
 - [ ] `icone-nav-up.png` : onglet Amélio.
 - [ ] `icone-nav-quest.png` : onglet Quêtes
-- [ ] `icone-nav-set.png` : onglet Plus
 - [ ] `icone-nav-pres.png` : onglet Prestige
-- [ ] `icone-reglages.png` : bouton Réglages
+- [ ] `icone-reglages.png` : bouton réglages (engrenage en haut à droite)
 
 ## Icônes des améliorations (carré, PNG transparent, ex. 96x96)
 
@@ -31,21 +30,23 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 
 ## Fonds (portrait, ex. 1080x1350)
 
-- [x] `fond-mine.png` : scène de minage (tous les paliers)
-- [ ] `fond-jeu.png` : fond de toute l application
-- [ ] `fond-0.png` : Surface (prioritaire sur fond-mine)
-- [ ] `fond-1.png` : Mine (prioritaire sur fond-mine)
-- [ ] `fond-2.png` : Cavernes (prioritaire sur fond-mine)
-- [ ] `fond-3.png` : Grottes (prioritaire sur fond-mine)
-- [ ] `fond-4.png` : Gisement de gemmes (prioritaire sur fond-mine)
-- [ ] `fond-5.png` : Abysse (prioritaire sur fond-mine)
-- [ ] `fond-6.png` : Volcan (prioritaire sur fond-mine)
-- [ ] `fond-7.png` : Cœur de la Terre (prioritaire sur fond-mine)
-- [ ] `fond-8.png` : Cavernes de glace (prioritaire sur fond-mine)
-- [ ] `fond-9.png` : Faille stellaire (prioritaire sur fond-mine)
+- [ ] `fond-mine.png` : scène de minage (tous les paliers)
+- [x] `fond-jeu.png` : fond de toute l application
+- [x] `fond-0.png` : Surface (prioritaire sur fond-mine)
+- [x] `fond-1.png` : Mine (prioritaire sur fond-mine)
+- [x] `fond-2.png` : Cavernes (prioritaire sur fond-mine)
+- [x] `fond-3.png` : Grottes (prioritaire sur fond-mine)
+- [x] `fond-4.png` : Gisement de gemmes (prioritaire sur fond-mine)
+- [x] `fond-5.png` : Abysse (prioritaire sur fond-mine)
+- [x] `fond-6.png` : Volcan (prioritaire sur fond-mine)
+- [x] `fond-7.png` : Cœur de la Terre (prioritaire sur fond-mine)
+- [x] `fond-8.png` : Cavernes de glace (prioritaire sur fond-mine)
+- [x] `fond-9.png` : Faille stellaire (prioritaire sur fond-mine)
 
 ## Blocs (carré, PNG transparent, ex. 256x256)
 
+- [ ] `bloc-dore.png` : pierre dorée (n'importe quel minerai doré)
+- [x] `bloc-dore-stone.png`, `bloc-dore-copper.png`, `bloc-dore-iron.png`… : version dorée d'un minerai précis (facultatif, prioritaire sur bloc-dore.png)
 - [x] `bloc-stone.png` : Pierre
 - [x] `bloc-copper.png` : Cuivre
 - [x] `bloc-coal.png` : Charbon
@@ -54,8 +55,8 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 - [x] `bloc-gold.png` : Or
 - [x] `bloc-quartz.png` : Quartz
 - [x] `bloc-amethyst.png` : Améthyste
-- [ ] `bloc-ruby.png` : Rubis
-- [ ] `bloc-emerald.png` : Émeraude
+- [x] `bloc-ruby.png` : Rubis
+- [x] `bloc-emerald.png` : Émeraude
 - [ ] `bloc-sapphire.png` : Saphir
 - [ ] `bloc-diamond.png` : Diamant
 - [ ] `bloc-volcanic.png` : Pierre volcanique
@@ -68,16 +69,16 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 
 ## Icônes de ressources (carré, PNG transparent, ex. 64x64)
 
-- [ ] `icone-stone.png` : Pierre
-- [ ] `icone-copper.png` : Cuivre
-- [ ] `icone-coal.png` : Charbon
-- [ ] `icone-iron.png` : Fer
-- [ ] `icone-crystal.png` : Cristal
-- [ ] `icone-gold.png` : Or
-- [ ] `icone-quartz.png` : Quartz
-- [ ] `icone-amethyst.png` : Améthyste
-- [ ] `icone-ruby.png` : Rubis
-- [ ] `icone-emerald.png` : Émeraude
+- [x] `icone-stone.png` : Pierre
+- [x] `icone-copper.png` : Cuivre
+- [x] `icone-coal.png` : Charbon
+- [x] `icone-iron.png` : Fer
+- [x] `icone-crystal.png` : Cristal
+- [x] `icone-gold.png` : Or
+- [x] `icone-quartz.png` : Quartz
+- [x] `icone-amethyst.png` : Améthyste
+- [x] `icone-ruby.png` : Rubis
+- [x] `icone-emerald.png` : Émeraude
 - [ ] `icone-sapphire.png` : Saphir
 - [ ] `icone-diamond.png` : Diamant
 - [ ] `icone-volcanic.png` : Pierre volcanique
@@ -87,12 +88,12 @@ PNG, nom exact en minuscules, dans un dossier `images/` à côté de `index.html
 - [ ] `icone-mithril.png` : Mithril
 - [ ] `icone-meteorite.png` : Météorite
 - [ ] `icone-astrium.png` : Astrium
-- [ ] `icone-ing_copper.png` : Lingot de cuivre
-- [ ] `icone-ing_iron.png` : Lingot de fer
-- [ ] `icone-ing_gold.png` : Lingot d’or
-- [ ] `icone-ing_steel.png` : Lingot d’acier
-- [ ] `icone-ing_bronze.png` : Lingot de bronze
-- [ ] `icone-ing_electrum.png` : Lingot d’électrum
+- [x] `icone-ing_copper.png` : Lingot de cuivre
+- [x] `icone-ing_iron.png` : Lingot de fer
+- [x] `icone-ing_gold.png` : Lingot d’or
+- [x] `icone-ing_steel.png` : Lingot d’acier
+- [x] `icone-ing_bronze.png` : Lingot de bronze
+- [x] `icone-ing_electrum.png` : Lingot d’électrum
 - [ ] `icone-ing_ether.png` : Alliage d’étherium
 
 ## Pioche (PNG transparent, ex. 128x128)
