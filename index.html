@@ -29,6 +29,7 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .chip{display:inline-flex;align-items:center;gap:5px;background:#0003;border:1px solid var(--bd);border-radius:20px;padding:3px 9px 3px 5px;font-size:13px}
 .drow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 6px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:#0003;color:inherit;font:inherit;font-size:15px}.drow .dn{font-weight:700;min-width:105px}.drow .di{display:flex;gap:4px;flex:1;flex-wrap:wrap}.drow .di .dot{width:24px;height:24px}.drow .dh{opacity:.7;font-size:13px}.drow.on{border-color:#ffb84d;background:linear-gradient(#a8620f,#6b3d08);box-shadow:0 0 10px #ffb84d55}.drow.lock{opacity:.4}
 .skc{padding:10px 12px}.skh{display:flex;align-items:center;gap:8px}.skh .dot{width:30px;height:30px;flex:none}.skn{flex:1;font-size:16px}.skq{font-size:16px;font-weight:700;color:var(--gold,#ffd23f)}.skb{display:flex;gap:6px;margin-top:8px}.skb button{flex:1;padding:8px 0;border-radius:10px;border:1px solid #3a4258;background:#0004;color:inherit;font:inherit;font-size:15px;font-weight:600}.skb button:active{background:#ffb84d33;border-color:#ffb84d}.skb button:disabled{opacity:.3}
+#bn,#hpt{display:inline-block;background:#000b;color:#fff!important;padding:3px 12px;border-radius:12px;text-shadow:0 1px 2px #000;font-weight:800}#bn{font-size:17px}#hpt{font-size:14px;margin-top:6px;opacity:1!important}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
 .ing{border-radius:2px;border:0}
@@ -621,7 +622,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="77";
+const VERSION="78";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
@@ -632,7 +633,7 @@ function renderNow(){
  const m=$("#m");hud();
  if(tab==="mine"){
   if(!$("#blk")){
-   m.innerHTML=`<div class="card mc"><div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">${pkHTML()}</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div><div class="mut" style="font-size:11px;opacity:.8;margin-top:4px">Touche le bloc pour frapper</div></div></div>`;
+   m.innerHTML=`<div class="card mc"><div class="stage" id="stage">${dust()}<div class="stal"></div><div class="lamp l"></div><div class="lamp r"></div><div id="blk" class="block"></div><div class="base"></div><div id="pk" class="pick">${pkHTML()}</div><div id="bn" style="margin-top:10px;font-weight:700"></div><div class="bar" id="hp"><i></i></div><div class="mut" id="hpt"></div></div></div>`;
    $("#blk").onpointerdown=tap;paintBlock();
   }
   return;
