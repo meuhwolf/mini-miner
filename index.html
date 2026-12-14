@@ -28,6 +28,7 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .invl .invr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:2px 10px;padding:9px 0;border-top:1px solid #ffffff12}.invl .invr:first-of-type{border-top:0}.invr .dot{width:30px;height:30px;border-radius:7px}.invr .nm{font-size:16px}.invr .qt{font-size:17px;font-weight:700;text-align:right}.invr .qt small{font-size:12px;font-weight:400;opacity:.65}.invr .tp{grid-column:2/4;height:5px;margin:0}.invr.full .qt{color:#cfa5ff}.invr.zero{opacity:.45}
 .chip{display:inline-flex;align-items:center;gap:5px;background:#0003;border:1px solid var(--bd);border-radius:20px;padding:3px 9px 3px 5px;font-size:13px}
 .drow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 6px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:#0003;color:inherit;font:inherit;font-size:15px}.drow .dn{font-weight:700;min-width:105px}.drow .di{display:flex;gap:4px;flex:1;flex-wrap:wrap}.drow .di .dot{width:24px;height:24px}.drow .dh{opacity:.7;font-size:13px}.drow.on{border-color:#ffb84d;background:linear-gradient(#a8620f,#6b3d08);box-shadow:0 0 10px #ffb84d55}.drow.lock{opacity:.4}
+.skc{padding:10px 12px}.skh{display:flex;align-items:center;gap:8px}.skh .dot{width:30px;height:30px;flex:none}.skn{flex:1;font-size:16px}.skq{font-size:16px;font-weight:700;color:var(--gold,#ffd23f)}.skb{display:flex;gap:6px;margin-top:8px}.skb button{flex:1;padding:8px 0;border-radius:10px;border:1px solid #3a4258;background:#0004;color:inherit;font:inherit;font-size:15px;font-weight:600}.skb button:active{background:#ffb84d33;border-color:#ffb84d}.skb button:disabled{opacity:.3}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
 .ing{border-radius:2px;border:0}
@@ -282,7 +283,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh
 function resetAll(){backupNow("remise à zéro");const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(!S.buffs)S.buffs={};if(!S.pcd)S.pcd={};if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+function fix(){if(!S.stock)S.stock={};if(!S.buffs)S.buffs={};if(!S.pcd)S.pcd={};if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
@@ -451,6 +452,11 @@ const slots=()=>1+lv("slots");
 function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S.tier)return;const rr=rc(r);const q=S.fq==="max"?99:(+S.fq||1);let n=Infinity;for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,q,99);
  if(!(n>=1))return;const c={};for(const k in rr)c[k]=rr[k]*n;
  if(!pay(c))return;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render()}
+let lastStock=0;
+function autoStock(){if(!S.stock)return;const ro=id=>D.recipes[id].out*(RA("braise")?2:1);
+ const L=Object.keys(S.stock).filter(id=>S.stock[id]>0&&D.recipes[id]&&D.recipes[id].t<=S.tier&&have(id)<S.stock[id]&&!S.jobs.some(j=>j.id===id)).sort((a,b)=>have(a)/S.stock[a]-have(b)/S.stock[b]);
+ for(const id of L){if(S.jobs.length>=slots())return;const r=D.recipes[id],rr=rc(r);let n=Math.ceil((S.stock[id]-have(id))/ro(id));for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,10);
+  if(!(n>=1))continue;const c={};for(const k in rr)c[k]=rr[k]*n;if(!pay(c))continue;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render(true)}}
 function tickJob(){let done=0;
  S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];const ro=r.out*(RA("braise")?2:1);S.res[j.id]=have(j.id)+ro;ecoRefund(r);done++;S.stats.ing=(S.stats.ing||0)+ro;S.stats.i[j.id]=(S.stats.i[j.id]||0)+ro;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
  if(done){sfx.ding();render(true)}}
@@ -481,6 +487,7 @@ const TABS=[["mine","Mine","⛰️"],["inv","Sac","🎒"],["forge","Forge","🔥
 const dust=()=>Array.from({length:14},(_,i)=>`<i class="dust" style="left:${(i*37+8)%96}%;animation-delay:${-(i*1.7)}s;animation-duration:${7+(i%5)*2}s"></i>`).join("");
 const navImg=t=>art("icone-nav-"+t)||(t==="inv"?art("icone-inventaire"):null);
 const LOCK=()=>{const a=art("icone-cadenas");return a?`<img src="${a}" alt="" style="width:1.1em;height:1.1em;object-fit:contain;vertical-align:-.2em">`:"🔒"};
+const FIRE=()=>{const a=art("icone-nav-forge");return a?` <img src="${a}" alt="" style="width:1.2em;height:1.2em;object-fit:contain;vertical-align:-.25em">`:" 🔥"};
 const upIco=k=>{const a=art("icone-up-"+k);return a?`<img src="${a}" alt="" style="width:72%;height:72%;object-fit:contain">`:UI[k]};
 function renderNav(){$("#nav").innerHTML=TABS.map(t=>{const im=navImg(t[0]);return `<button class="${t[0]===tab?"on":""}${tutoI>=0&&TUT[tutoI].t===t[0]?" tuto":""}" data-t="${t[0]}"><span class="ic${im?" im":""}">${im?`<img src="${im}" alt="">`:t[2]}</span>${t[1]}</button>`}).join("")}
 let lastSoft=0,softT=0;
@@ -603,9 +610,9 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="67";
+const VERSION="70";
 const ATELIER=false;
-const fCats=()=>!ATELIER?"":`<div class="cats">${["Fonderie","Atelier"].map((n,i)=>`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`).join("")}</div>`;
+const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
 function qRew(c,i){const m=c.id==="tier"||c.id==="pick"?2:1;return Math.max(1,Math.round((6+5*i)*(1+.2*S.tier)*m))}
 function claimQ(id){const c=QCH.find(x=>x.id===id);if(!c||!qDone(c))return;const i=qIdx(c);
@@ -625,6 +632,13 @@ function renderNow(){
   for(const x of POT){if(S.tier<x.t){h+=`<div class="card mut">${LOCK()} ${x.i} ${x.n} — palier « ${D.tiers[x.t].n} »</div>`;continue}
    const c=x.cost(),on=pb(x.id),cd=Date.now()<(S.pcd[x.id]||0);
    h+=`<div class="card${on?" ok":""}"><div class="row"><b>${x.i} ${x.n}</b><span class="mut">${Math.round(x.dur/60*10)/10} min</span></div><div>${x.d}</div>${costH(c)}<div style="margin-top:8px"><button class="b" data-pb="${x.id}" ${cd||!canPay(c)||anyPot()?"disabled":""}>${on?`Actif · <span data-pt="${x.id}">${mmss(S.buffs[x.id]-Date.now())}</span>`:cd?`Repos · <span data-cd="${x.id}">${mmss(S.pcd[x.id]-Date.now())}</span>`:(anyPot()?"Une à la fois":"Préparer")}</button></div></div>`}
+ }
+ if(tab==="forge"&&fCat===2){
+  h+=fCats()+`<div class="card"><h3>Stocks de lingots</h3><div class="mut">Choisis combien de lingots tu veux toujours avoir. Dès que ton stock passe en dessous, un four lance automatiquement la fabrication (si tu as les ingrédients et un four libre). 0 = désactivé.</div><div class="mut" style="margin-top:6px">Fours : ${S.jobs.length}/${slots()}</div></div>`;
+  for(const id in D.recipes){const r=D.recipes[id];
+   if(r.t>S.tier){h+=`<div class="card mut">${LOCK()} ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
+   const tg=S.stock[id]||0,run=S.jobs.some(j=>j.id===id);
+   h+=`<div class="card skc${tg&&have(id)>=tg?" ok":""}"><div class="skh"><i class="dot ing" style="background:url(${tex(id)}) center/cover"></i><b class="skn">${D.ingots[id].n}</b><span class="skq">${fmt(have(id))}${tg?` / ${tg}`:""}${run&&tg?FIRE():""}</span></div>${tg?`<div class="tp" style="margin:6px 0 0"><i style="width:${Math.min(100,have(id)/tg*100)}%"></i></div>`:""}<div class="skb">${[-10,-1,1,10,50].map(d=>`<button data-sk="${id}:${d}">${d>0?"+":"−"}${Math.abs(d)}</button>`).join("")}<button data-sk="${id}:-999" ${tg?"":"disabled"}>✕</button></div></div>`}
  }
  if(tab==="forge"&&fCat===0){
   h+=fCats()+`<div class="card"><h3>Forge</h3><div class="mut">Transforme tes minerais en lingots. Choisis la quantité, elle s’applique à toutes les recettes.</div><div class="chips" style="margin-top:8px">${[1,5,10,25,"max"].map(q=>`<button class="b${String(S.fq)===String(q)?"":" alt"}" style="${String(S.fq)===String(q)?"":"opacity:.55"}" data-fq="${q}">${q==="max"?"Max":"×"+q}</button>`).join("")}</div>`;
@@ -756,7 +770,7 @@ document.addEventListener("click",e=>{
  if(d.ok){const a=$("#away");if(a)a.remove();return}
  if(d.un){selUp=selUp===d.un?null:d.un;render();return}
  if(d.t){tab=d.t;renderNav();$("#m").innerHTML="";render();return}
- if(d.fc!==undefined&&ATELIER){fCat=+d.fc;render();return}if(d.pb){brewPot(d.pb);return}if(d.fq){S.fq=d.fq==="max"?"max":+d.fq;save();render();return}if(d.f)startJob(d.f);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
+ if(d.sk){const[a,b]=d.sk.split(":");S.stock[a]=Math.max(0,Math.min(999,(S.stock[a]||0)+ +b));save();render();return}if(d.fc!==undefined){fCat=+d.fc;render();return}if(d.pb){brewPot(d.pb);return}if(d.fq){S.fq=d.fq==="max"?"max":+d.fq;save();render();return}if(d.f)startJob(d.f);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
  else if(d.t1)buyTier();else if(d.d!==undefined){S.depth=+d.d;spawn();render()}
  else if(d.undo)undoBackup();else if(d.rla)actRel(d.rla);else if(d.rlb)buyRel(d.rlb);else if(d.pr)doPrestige();else if(d.p)buyPres(d.p);
  else if(d.x){$("#ta").value=exp();$("#ta").select();$("#msg").textContent="Copie ce texte pour sauvegarder ta partie."}
@@ -770,7 +784,7 @@ function loopBody(t){
  if(!blk||(blk.hp>=1e8&&(!blk.deadAt||Date.now()-blk.deadAt>350))){spawn();if(tab==="mine")render(true)}
  const dt=Math.min(.25,(t-(last||t))/1000);last=t;S.stats.time=(S.stats.time||0)+dt;
  if(lv("auto")&&blk&&blk.hp<1e8){acc+=dt*.25*lv("auto");while(acc>=1){acc--;qt=1;hit(1);qt=0}}
- tickJob();if(t-lastUI>2000){lastUI=t;if(ctFill())hud();if(tab==="inv"&&invCat===2)render(true)}
+ tickJob();if(t-lastStock>1000){lastStock=t;autoStock()}if(t-lastUI>2000){lastUI=t;if(ctFill())hud();if(tab==="inv"&&invCat===2)render(true)}
  if(tab==="forge")S.jobs.forEach((j,i)=>{const jp=$("#jp"+i);if(jp)jp.style.width=Math.min(100,100-(j.end-Date.now())/dur(j.id)*100)+"%"});
 }
 load();if(S.theme)document.documentElement.dataset.theme=S.theme;if(!S.tuto)setTimeout(()=>tutoShow(0),700);
