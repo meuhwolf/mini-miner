@@ -198,7 +198,12 @@ ing_gold:{n:"Lingot d’or",c:"#ffe27a"},
 ing_steel:{n:"Lingot d’acier",c:"#9fb4c9"},
 ing_bronze:{n:"Lingot de bronze",c:"#a8703a"},
 ing_electrum:{n:"Lingot d’électrum",c:"#f3eab0"},
-ing_ether:{n:"Alliage d’étherium",c:"#8af0e0"}},
+ing_ether:{n:"Alliage d’étherium",c:"#8af0e0"},
+ing_ruby:{n:"Alliage de rubis",c:"#e0556b"},
+ing_emerald:{n:"Alliage d’émeraude",c:"#4fd18b"},
+ing_sapphire:{n:"Alliage de saphir",c:"#5b8cff"},
+ing_diamond:{n:"Alliage de diamant",c:"#bdf3ff"},
+ing_prism:{n:"Alliage prismatique",c:"#d58bff"}},
 recipes:{
 ing_copper:{t:0,time:4,cost:{copper:4,coal:1},out:1},
 ing_iron:{t:1,time:8,cost:{iron:4,coal:2},out:1},
@@ -206,18 +211,23 @@ ing_gold:{t:2,time:14,cost:{gold:4,coal:3},out:1},
 ing_steel:{t:3,time:20,cost:{ing_iron:3,coal:8},out:1},
 ing_bronze:{t:2,time:12,cost:{ing_copper:3,ing_iron:1,coal:6},out:1},
 ing_electrum:{t:4,time:24,cost:{ing_gold:2,ing_bronze:2,quartz:2},out:1},
-ing_ether:{t:7,time:40,cost:{ing_steel:3,ing_electrum:2,etherium:2},out:1}},
+ing_ether:{t:7,time:40,cost:{ing_steel:3,ing_electrum:2,etherium:2},out:1},
+ing_ruby:{t:4,time:26,cost:{ing_gold:2,ruby:3,coal:8},out:1},
+ing_emerald:{t:4,time:26,cost:{ing_bronze:2,emerald:3,coal:8},out:1},
+ing_sapphire:{t:5,time:32,cost:{ing_electrum:2,ing_steel:1,sapphire:3},out:1},
+ing_diamond:{t:5,time:36,cost:{ing_steel:2,ing_electrum:1,diamond:2},out:1},
+ing_prism:{t:7,time:60,cost:{ing_ruby:1,ing_emerald:1,ing_sapphire:1,ing_diamond:1,ing_ether:2,obsidian:4},out:1}},
 tiers:[
 {n:"Surface",cost:null},
 {n:"Mine",cost:{stone:60,copper:15}},
 {n:"Cavernes",cost:{coins:100,stone:90,copper:20,ing_copper:20,coal:25,ing_iron:8}},
 {n:"Grottes",cost:{coins:250,stone:120,coal:40,ing_copper:30,ing_iron:20,ing_gold:5,ing_bronze:6,crystal:15}},
 {n:"Gisement de gemmes",cost:{coins:600,stone:150,coal:60,ing_copper:40,ing_iron:40,ing_gold:15,ing_bronze:15,ing_steel:6,crystal:25,quartz:20,amethyst:10}},
-{n:"Abysse",cost:{coins:1200,stone:200,ing_copper:60,ing_iron:60,ing_gold:30,ing_bronze:25,ing_steel:15,ing_electrum:6,crystal:30,quartz:30,amethyst:20,ruby:20,emerald:20}},
-{n:"Volcan",cost:{coins:2500,stone:250,ing_copper:80,ing_iron:80,ing_gold:40,ing_bronze:30,ing_steel:25,ing_electrum:12,crystal:35,quartz:35,amethyst:30,ruby:30,emerald:30,sapphire:20,diamond:10}},
-{n:"Cœur de la Terre",cost:{coins:5000,stone:300,ing_copper:100,ing_iron:100,ing_gold:60,ing_bronze:40,ing_steel:35,ing_electrum:20,crystal:40,quartz:40,amethyst:35,ruby:35,emerald:35,sapphire:30,diamond:20,volcanic:15}},
-{n:"Cavernes de glace",cost:{coins:9000,stone:350,ing_copper:120,ing_iron:120,ing_gold:80,ing_bronze:50,ing_steel:45,ing_electrum:30,ing_ether:4,crystal:45,quartz:45,amethyst:40,ruby:40,emerald:40,sapphire:35,diamond:25,volcanic:25,obsidian:25,etherium:10}},
-{n:"Faille stellaire",cost:{coins:15000,stone:400,ing_copper:140,ing_iron:140,ing_gold:100,ing_bronze:60,ing_steel:60,ing_electrum:40,ing_ether:10,crystal:50,quartz:50,amethyst:45,ruby:45,emerald:45,sapphire:40,diamond:30,volcanic:30,obsidian:30,etherium:15,glacite:25,mithril:15}}],
+{n:"Abysse",cost:{coins:1200,stone:200,ing_copper:60,ing_iron:60,ing_gold:30,ing_bronze:25,ing_steel:15,ing_electrum:6,ing_ruby:4,ing_emerald:4,crystal:30,quartz:30,amethyst:20,ruby:20,emerald:20}},
+{n:"Volcan",cost:{coins:2500,stone:250,ing_copper:80,ing_iron:80,ing_gold:40,ing_bronze:30,ing_steel:25,ing_electrum:12,ing_ruby:6,ing_emerald:6,ing_sapphire:4,ing_diamond:3,crystal:35,quartz:35,amethyst:30,ruby:30,emerald:30,sapphire:20,diamond:10}},
+{n:"Cœur de la Terre",cost:{coins:5000,stone:300,ing_copper:100,ing_iron:100,ing_gold:60,ing_bronze:40,ing_steel:35,ing_electrum:20,ing_ruby:10,ing_emerald:10,ing_sapphire:8,ing_diamond:6,crystal:40,quartz:40,amethyst:35,ruby:35,emerald:35,sapphire:30,diamond:20,volcanic:15}},
+{n:"Cavernes de glace",cost:{coins:9000,stone:350,ing_copper:120,ing_iron:120,ing_gold:80,ing_bronze:50,ing_steel:45,ing_electrum:30,ing_ether:4,ing_ruby:14,ing_emerald:14,ing_sapphire:12,ing_diamond:10,ing_prism:4,crystal:45,quartz:45,amethyst:40,ruby:40,emerald:40,sapphire:35,diamond:25,volcanic:25,obsidian:25,etherium:10}},
+{n:"Faille stellaire",cost:{coins:15000,stone:400,ing_copper:140,ing_iron:140,ing_gold:100,ing_bronze:60,ing_steel:60,ing_electrum:40,ing_ether:10,ing_ruby:20,ing_emerald:20,ing_sapphire:16,ing_diamond:14,ing_prism:10,crystal:50,quartz:50,amethyst:45,ruby:45,emerald:45,sapphire:40,diamond:30,volcanic:30,obsidian:30,etherium:15,glacite:25,mithril:15}}],
 picks:[
 {n:"Pioche en bois",d:5,cost:null},
 {n:"Pioche de cuivre",d:8,cost:{stone:40,ing_copper:5}},
@@ -225,9 +235,9 @@ picks:[
 {n:"Pioche en or et cristal",d:18,cost:{coins:150,ing_iron:25,ing_gold:8,ing_bronze:5,crystal:10}},
 {n:"Pioche d’améthyste",d:25,cost:{coins:500,ing_steel:8,ing_bronze:12,quartz:15,amethyst:10}},
 {n:"Pioche de diamant",d:30,cost:{coins:1500,ing_steel:12,ing_electrum:6,sapphire:10,diamond:8}},
-{n:"Pioche d’obsidienne",d:35,cost:{coins:4000,ing_steel:15,ing_electrum:8,ing_ether:2,volcanic:8,obsidian:8}},
-{n:"Pioche de mithril",d:46,cost:{coins:9000,ing_steel:20,ing_ether:5,ing_electrum:12,mithril:8,glacite:10}},
-{n:"Pioche stellaire",d:60,cost:{coins:20000,ing_ether:8,ing_electrum:20,astrium:6,meteorite:12,mithril:10}}],
+{n:"Pioche d’obsidienne",d:35,cost:{coins:4000,ing_steel:15,ing_electrum:8,ing_ether:2,ing_ruby:5,ing_emerald:5,volcanic:8,obsidian:8}},
+{n:"Pioche de mithril",d:46,cost:{coins:9000,ing_steel:20,ing_ether:5,ing_electrum:12,ing_sapphire:6,ing_diamond:4,ing_prism:2,mithril:8,glacite:10}},
+{n:"Pioche stellaire",d:60,cost:{coins:20000,ing_ether:8,ing_electrum:20,ing_sapphire:10,ing_diamond:8,ing_prism:5,astrium:6,meteorite:12,mithril:10}}],
 ups:{
 speed:{n:"Vitesse de frappe",d:"-8 % de délai entre les coups",max:7,t:0,cost:l=>B(l,[[["stone",30,15],["ing_copper",2,2]],[["stone",60,10],["ing_iron",2,1],["crystal",2,1]],[["ing_iron",4,1],["ing_gold",2,1],["quartz",3,1]],[["ing_gold",6,1],["amethyst",4,1]]])},
 yield:{n:"Rendement",d:"+10 % de ressources par bloc (+5 % après le niveau 15)",max:30,t:0,cost:l=>B(l,[[["stone",50,20],["ing_copper",3,2]],[["stone",80,15],["ing_iron",3,1],["crystal",3,1]],[["ing_iron",5,1],["ing_gold",3,1],["quartz",4,1]],[["ing_gold",6,1],["amethyst",4,1],["ruby",1,1]]])},
@@ -255,12 +265,12 @@ presTier:3,cap:100};
 // Paliers de coût supérieurs : les améliorations utilisent aussi bronze, électrum, étherium et les minerais profonds
 (function(){
  const EX={3:[["ing_steel",8,1],["ing_electrum",2,1],["emerald",1,0]],
-  4:[["ing_bronze",0,1.2],["ing_electrum",0,.6],["sapphire",0,.5]],
-  5:[["ing_electrum",0,.8],["diamond",0,.4],["volcanic",0,.8]],
-  6:[["ing_steel",0,.7],["obsidian",0,.5],["ing_ether",0,.1]],
-  7:[["ing_electrum",0,.5],["glacite",0,.4],["ing_ether",0,.15]],
-  8:[["glacite",0,.5],["mithril",0,.15],["ing_ether",0,.15]],
-  9:[["meteorite",0,.3],["astrium",0,.12],["ing_ether",0,.2]]};
+  4:[["ing_bronze",0,1.2],["ing_ruby",0,.35],["sapphire",0,.5]],
+  5:[["ing_electrum",0,.8],["ing_emerald",0,.4],["volcanic",0,.8]],
+  6:[["ing_sapphire",0,.35],["obsidian",0,.5],["ing_ether",0,.12]],
+  7:[["ing_diamond",0,.25],["glacite",0,.4],["ing_ether",0,.15]],
+  8:[["glacite",0,.5],["mithril",0,.15],["ing_ether",0,.15],["ing_sapphire",0,.3],["ing_prism",0,.12]],
+  9:[["meteorite",0,.3],["astrium",0,.12],["ing_ether",0,.2],["ing_diamond",0,.25],["ing_prism",0,.2]]};
  const M={speed:1,yield:1.2,store:.8,auto:1,forge:1,luck:1,crit:1,pow:1.1,autod:1,eco:1},T={eco:9};
  for(const u in M){const up=D.ups[u],orig=up.cost,th=T[u]||12,m=M[u];
   up.cost=l=>{if(l<th)return orig(l);const o={};for(const [k,a,p] of EX[Math.min(9,Math.floor(l/3))])o[k]=Math.max(1,Math.round((a+p*l)*m));return o}}
@@ -611,7 +621,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="73";
+const VERSION="77";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
