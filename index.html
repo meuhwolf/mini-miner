@@ -365,7 +365,11 @@ const ART_DIR="images/",ART={};let artT=0;
 const art=n=>ART[n]||null;
 const pkHTML=()=>{const a=art("pioche-"+S.pick)||art("pioche");return a?`<img src="${a}" alt="">`:"⛏️"};
 let artLast=0,ART_ALL=[];
-function loadArt(force){
+let KNOWN={};try{KNOWN=JSON.parse(localStorage.getItem("miniminer_art")||"{}")}catch(e){}
+let artTry=0;
+function artMissing(){return Object.keys(KNOWN).filter(n=>!ART[n])}
+function artRetry(){clearTimeout(artRetry.t);if(artTry>=4||!artMissing().length)return;artRetry.t=setTimeout(()=>{artTry++;loadArt(0,1)},[1500,4000,10000,25000][artTry])}
+function loadArt(force,miss){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
  const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages","icone-cadenas"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
@@ -374,8 +378,10 @@ function loadArt(force){
  names.push("bloc-dore");for(const k in D.ores)names.push("bloc-"+k,"icone-"+k,"bloc-dore-"+k);
  for(const k in D.ingots)names.push("icone-"+k);
  ART_ALL=names;const st=force?"?v="+artLast:"";
+ if(!miss)artTry=0;
  const again=()=>{clearTimeout(artT);artT=setTimeout(artApply,200)};
- for(const n of names){const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{ART[n]=u;again()};im.onerror=()=>{};im.src=u}
+ for(const n of names){if(miss&&(ART[n]||!KNOWN[n]))continue;const im=new Image(),u=ART_DIR+n+".png"+st;im.onload=()=>{if(!ART[n]||force)ART[n]=u;if(!KNOWN[n]){KNOWN[n]=1;try{localStorage.setItem("miniminer_art",JSON.stringify(KNOWN))}catch(e){}}again()};im.onerror=()=>{};im.src=u}
+ artRetry();
 }
 function artApply(){document.documentElement.classList.toggle("art-icons",Object.keys(ART).some(k=>k.startsWith("icone-")));
  const bg=art("fond-jeu");if(bg)document.body.style.background="url("+bg+") center/cover fixed #07080c";
@@ -622,7 +628,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="78";
+const VERSION="80";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
@@ -810,6 +816,15 @@ spawn();renderNav();render();loadArt();initMusic();loadSfx();if("serviceWorker" 
 let _lt=0;document.addEventListener("touchend",ev=>{const n=Date.now();if(n-_lt<350&&ev.cancelable)ev.preventDefault();_lt=n},{passive:false});
 setInterval(save,5000);
 setInterval(()=>{try{const b=$("#bf");if(b)b.textContent=buffTxt();document.querySelectorAll("[data-pt]").forEach(e=>{const t=(S.buffs[e.dataset.pt]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()});document.querySelectorAll("[data-cd]").forEach(e=>{const t=(S.pcd[e.dataset.cd]||0)-Date.now();e.textContent=mmss(t);if(t<=0)render()})}catch(e){}},1000);
-addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();if(!blk||blk.hp>=1e8)spawn();render(true);if(blk&&tab==="mine")paintBlock();if(Date.now()-artLast>30000)loadArt(1)}});
+addEventListener("visibilitychange",()=>{if(document.hidden){S.seen=Date.now();save();if(MUS)MUS.pause()}else{startMus();offline();hud();if(!blk||blk.hp>=1e8)spawn();render(true);repaintArt();if(artMissing().length){artTry=0;loadArt(0,1)}}});
+function repaintArt(){
+ const go=()=>{const st=$("#stage"),bb=$("#blk");if(!st||!bb||!blk||tab!=="mine")return;st.style.background="none";bb.style.background="none";bb.dataset.bg="";
+  const ks=[art("fond-"+S.depth)||art("fond-mine"),blk.gold?(art("bloc-dore-"+blk.id)||art("bloc-dore")):null,art("bloc-"+blk.id)].filter(Boolean);
+  const done=()=>requestAnimationFrame(()=>{if(blk&&tab==="mine")paintBlock()});
+  if(!ks.length)return done();let n=ks.length,t=setTimeout(done,1200);
+  ks.forEach(u=>{const im=new Image();im.src=u;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(--n===0){clearTimeout(t);done()}})})};
+ go();setTimeout(go,700);setTimeout(go,2500)}
+addEventListener("focus",()=>{if(!document.hidden)repaintArt()});
+addEventListener("pageshow",e=>{if(e.persisted&&artMissing().length){artTry=0;loadArt(0,1)}});
 requestAnimationFrame(loop);
 </script></body></html>
