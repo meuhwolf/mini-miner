@@ -472,9 +472,15 @@ function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S
  if(!pay(c))return;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render()}
 let lastStock=0;
 function autoStock(){if(!S.stock||!lv("stk"))return;const ro=id=>D.recipes[id].out*(RA("braise")?2:1);
- const L=Object.keys(S.stock).filter(id=>S.stock[id]>0&&D.recipes[id]&&D.recipes[id].t<=S.tier&&have(id)<S.stock[id]&&!S.jobs.some(j=>j.id===id)).sort((a,b)=>have(a)/S.stock[a]-have(b)/S.stock[b]);
- for(const id of L){if(S.jobs.length>=slots())return;const r=D.recipes[id],rr=rc(r);let n=Math.ceil((S.stock[id]-have(id))/ro(id));for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.min(n,10);
-  if(!(n>=1))continue;const c={};for(const k in rr)c[k]=rr[k]*n;if(!pay(c))continue;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render(true)}}
+ const pend=id=>S.jobs.reduce((a,j)=>a+(j.id===id?(j.left+1)*ro(id):0),0);
+ let started=false;for(let guard=0;guard<12&&S.jobs.length<slots();guard++){
+  const free=slots()-S.jobs.length;
+  const L=Object.keys(S.stock).filter(id=>S.stock[id]>0&&D.recipes[id]&&D.recipes[id].t<=S.tier&&have(id)+pend(id)<S.stock[id]).sort((a,b)=>(have(a)+pend(a))/S.stock[a]-(have(b)+pend(b))/S.stock[b]);
+  let ok=false;
+  for(const id of L){const rr=rc(D.recipes[id]);let n=Math.ceil((S.stock[id]-have(id)-pend(id))/ro(id)/free);for(const k in rr)n=Math.min(n,Math.floor(have(k)/rr[k]));n=Math.max(0,Math.min(n,99));
+   if(n<1)continue;const c={};for(const k in rr)c[k]=rr[k]*n;if(!pay(c))continue;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});ok=true;started=true;break}
+  if(!ok)break}
+ if(started)render(true)}
 function tickJob(){let done=0;
  S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];const ro=r.out*(RA("braise")?2:1);S.res[j.id]=have(j.id)+ro;ecoRefund(r);done++;S.stats.ing=(S.stats.ing||0)+ro;S.stats.i[j.id]=(S.stats.i[j.id]||0)+ro;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
  if(done){sfx.ding();render(true)}}
@@ -628,7 +634,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="81";
+const VERSION="82";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
