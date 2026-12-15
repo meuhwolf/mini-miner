@@ -30,6 +30,7 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .drow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 6px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:#0003;color:inherit;font:inherit;font-size:15px}.drow .dn{font-weight:700;min-width:105px}.drow .di{display:flex;gap:4px;flex:1;flex-wrap:wrap}.drow .di .dot{width:24px;height:24px}.drow .dh{opacity:.7;font-size:13px}.drow.on{border-color:#ffb84d;background:linear-gradient(#a8620f,#6b3d08);box-shadow:0 0 10px #ffb84d55}.drow.lock{opacity:.4}
 .skc{padding:10px 12px}.skh{display:flex;align-items:center;gap:8px}.skh .dot{width:30px;height:30px;flex:none}.skn{flex:1;font-size:16px}.skq{font-size:16px;font-weight:700;color:var(--gold,#ffd23f)}.skb{display:flex;gap:6px;margin-top:8px}.skb button{flex:1;padding:8px 0;border-radius:10px;border:1px solid #3a4258;background:#0004;color:inherit;font:inherit;font-size:15px;font-weight:600}.skb button:active{background:#ffb84d33;border-color:#ffb84d}.skb button:disabled{opacity:.3}
 #bn,#hpt{display:inline-block;background:#000b;color:#fff!important;padding:3px 12px;border-radius:12px;text-shadow:0 1px 2px #000;font-weight:800}#bn{font-size:17px}#hpt{font-size:14px;margin-top:6px;opacity:1!important}
+.mdl{position:fixed;inset:0;z-index:9999;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.mdb{background:linear-gradient(#1c2233,#10141f);border:2px solid #8a6a3a;border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 10px 40px #000}.mdb h3{margin:0 0 8px;font-size:19px}.mdb p{margin:0 0 14px;font-size:15px;line-height:1.4}.mdr{display:flex;gap:10px}.mdr .b{flex:1}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
 .ing{border-radius:2px;border:0}
@@ -493,11 +494,15 @@ function buyPres(k){const c=D.pres[k].cost(pl(k));if(pl(k)<D.pres[k].max&&S.soul
 function soulGain(){return Math.floor(Math.sqrt(S.run/400)*(1+.1*pl("soul"))*(1+.25*Math.max(0,S.tier-D.presTier)))}
 const BKEY="miniminer_v1_avant";
 function backupNow(why){try{localStorage.setItem(BKEY,JSON.stringify({t:Date.now(),why,s:S}))}catch(e){}}
-function undoBackup(){try{const b=JSON.parse(localStorage.getItem(BKEY));if(!b||!b.s)return;if(!confirm("Revenir à ta partie d’avant le "+b.why+" ?"))return;S=Object.assign(fresh(),b.s);fix();localStorage.removeItem(BKEY);save();selUp=null;spawn();renderNav();$("#m").innerHTML="";render();hud()}catch(e){}}
+function ask(msg,ok,cb,title){const o=document.createElement("div");o.className="mdl";o.innerHTML=`<div class="mdb"><h3>${title||"Confirmer"}</h3><p>${msg}</p><div class="mdr"><button class="b alt" data-mk="0">Annuler</button><button class="b" data-mk="1">${ok||"Continuer"}</button></div></div>`;
+ o.onclick=e=>{const x=e.target.closest("[data-mk]");if(!x&&e.target!==o)return;o.remove();if(x&&x.dataset.mk==="1")cb()};document.body.appendChild(o)}
+function undoBackup(){const b0=JSON.parse(localStorage.getItem(BKEY)||"null");if(!b0||!b0.s)return;ask("Revenir à ta partie d’avant le "+b0.why+" ? Ta partie actuelle sera remplacée.","Revenir en arrière",undoDo,"Revenir en arrière")}
+function undoDo(){try{const b=JSON.parse(localStorage.getItem(BKEY));if(!b||!b.s)return;S=Object.assign(fresh(),b.s);fix();localStorage.removeItem(BKEY);save();selUp=null;spawn();renderNav();$("#m").innerHTML="";render();hud()}catch(e){}}
 const bkInfo=()=>{try{const b=JSON.parse(localStorage.getItem(BKEY));return b&&b.s&&Date.now()-b.t<7*86400000?b:null}catch(e){return null}};
 function doPrestige(){
  const g=soulGain();if(S.tier<D.presTier||g<1)return;
- if(!confirm("Prestige : +"+g+" pierres d’âme. Ressources, pioches, améliorations et profondeur seront réinitialisées. Continuer ?"))return;
+ ask("Tu gagnes <b>+"+g+" pierres d’âme</b>.<br>Tes ressources, pioches, améliorations et ta profondeur seront remises à zéro. Tes quêtes, succès, reliques et pierres d’âme sont gardés.<br><span class='mut'>Tu pourras revenir en arrière pendant 7 jours depuis l’onglet Prestige.</span>","Prestige ✨",()=>doPrestige2(g),"Faire un prestige ?")}
+function doPrestige2(g){
  backupNow("prestige");const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,fq:S.fq,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
  S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
@@ -634,7 +639,7 @@ const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="82";
+const VERSION="83";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
@@ -756,7 +761,7 @@ function renderNow(){
  if(tab==="set"&&setCat===0){
   h+=setCats();
   h+=`<div class="card"><div class="row"><b>Version du jeu</b><b>v${VERSION}</b></div><div class="mut">Si ce numéro est le même que celui du lien <code>?v=</code>, tu as la bonne version.</div></div>`;
-  h+=`<div class="card"><h3>Sauvegarde</h3><div class="mut">Sauvegarde automatique toutes les 5 s.</div><textarea id="ta" placeholder="Colle ici une sauvegarde à importer"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="b" data-x="1">Exporter</button><button class="b" data-i="1">Importer</button><button class="b" data-vb="1" style="background:var(--mut)">Vibration : ${S.vib?"oui":"non"}</button><button class="b" data-th="1" style="background:var(--mut)">Thème</button></div><div class="mut" id="msg" style="margin-top:6px"></div></div>`;
+  h+=`<div class="card"><h3>Sauvegarde</h3><div class="mut">Sauvegarde automatique toutes les 5 s.</div><textarea id="ta" placeholder="Colle ici une sauvegarde à importer"></textarea><div class="row" style="margin-top:8px;justify-content:flex-start;flex-wrap:wrap"><button class="b" data-mk="1">Exporter</button><button class="b" data-i="1">Importer</button><button class="b" data-vb="1" style="background:var(--mut)">Vibration : ${S.vib?"oui":"non"}</button><button class="b" data-th="1" style="background:var(--mut)">Thème</button></div><div class="mut" id="msg" style="margin-top:6px"></div></div>`;
   const web=/^https?:$/.test(location.protocol),nA=Object.keys(ART);
   h+=`<div class="card"><h3>Images personnalisées</h3><div class="mut">${web?(nA.length?`${nA.length} trouvée(s) : ${nA.join(", ")}`:"Aucune image trouvée dans le dossier images/."):"Désactivées : ouvre le jeu depuis son lien en ligne (GitHub Pages) pour les voir."}</div>${web?`<div style="margin-top:8px"><button class="b" data-ra="1">Recharger les images</button></div><details style="margin-top:8px"><summary class="mut">Voir tous les noms de fichiers</summary><div class="mut" style="font-family:monospace;font-size:11px;line-height:1.6;word-break:break-all">${ART_ALL.map(n=>(ART[n]?"✅ ":"▫️ ")+n+".png").join("<br>")}</div></details>`:""}</div>`;
   h+=`<div class="card"><h3>Musique</h3><div class="mut">${!MUS?"Disponible quand le jeu est ouvert depuis son lien en ligne.":MUS.bad?"Fichier introuvable : mets musique.mp3 dans un dossier audio/ à côté du jeu.":"Fichier trouvé."}</div><div class="chips" style="margin-top:8px"><button class="b" data-mu="1">${S.mus?"Musique : activée":"Musique : coupée"}</button><button class="b" data-mv="-1">−</button><span class="chip">Volume ${Math.round(S.mvol*100)} %</span><button class="b" data-mv="1">+</button></div></div>`;
