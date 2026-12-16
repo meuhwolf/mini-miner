@@ -31,6 +31,8 @@ h3{margin:0 0 6px;font-size:15px;letter-spacing:.3px}
 .skc{padding:10px 12px}.skh{display:flex;align-items:center;gap:8px}.skh .dot{width:30px;height:30px;flex:none}.skn{flex:1;font-size:16px}.skq{font-size:16px;font-weight:700;color:var(--gold,#ffd23f)}.skb{display:flex;gap:6px;margin-top:8px}.skb button{flex:1;padding:8px 0;border-radius:10px;border:1px solid #3a4258;background:#0004;color:inherit;font:inherit;font-size:15px;font-weight:600}.skb button:active{background:#ffb84d33;border-color:#ffb84d}.skb button:disabled{opacity:.3}
 #bn,#hpt{display:inline-block;background:#000b;color:#fff!important;padding:3px 12px;border-radius:12px;text-shadow:0 1px 2px #000;font-weight:800}#bn{font-size:17px}#hpt{font-size:14px;margin-top:6px;opacity:1!important}
 .mdl{position:fixed;inset:0;z-index:9999;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.mdb{background:linear-gradient(#1c2233,#10141f);border:2px solid #8a6a3a;border-radius:16px;padding:18px;max-width:360px;width:100%;box-shadow:0 10px 40px #000}.mdb h3{margin:0 0 8px;font-size:19px}.mdb p{margin:0 0 14px;font-size:15px;line-height:1.4}.mdr{display:flex;gap:10px}.mdr .b{flex:1}
+.rel .orb{width:52px;height:52px;flex:none}.rlb{position:absolute;right:-6px;bottom:-4px;min-width:22px;height:22px;border-radius:11px;background:#1b1208;border:2px solid #e6ad45;color:#ffe08a;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}.rel .bar{height:8px;border-radius:5px;background:#0008;overflow:hidden}.rel .bar i{display:block;height:100%;background:linear-gradient(90deg,#c97a14,#ffc24d)}
+button.depth{font:inherit;color:inherit;cursor:pointer;position:relative}.depth em{position:absolute;right:6px;bottom:3px;font-size:11px;font-style:normal;opacity:.7}.dpl{max-height:60vh;overflow:auto;margin-bottom:6px}.dno{font-weight:800;min-width:24px;opacity:.8}
 .chip.no{border-color:var(--no);color:var(--no)}
 .dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid #0004;image-rendering:pixelated}
 .ing{border-radius:2px;border:0}
@@ -286,7 +288,7 @@ const fresh=()=>({res:{},pick:0,up:{},tier:0,depth:0,souls:0,pl:{},prestiges:0,r
 let S=fresh(),blk=null,last=0,acc=0,tab="mine";
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const have=k=>k==="coins"?(S.coins||0):(S.res[k]||0), lv=k=>Math.min(S.up[k]||0,D.ups[k]?D.ups[k].max:1e9), pl=k=>S.pl[k]||0;
-const cap=()=>(D.cap+50*lv("store"))*(RA("aimant")?2:1);
+const cap=()=>(D.cap+50*lv("store"))*(1+.1*RL("aimant"))*(1-.02*RL("veine"));
 const canPay=c=>Object.keys(c).every(k=>have(k)>=c[k]);
 function pay(c){if(!canPay(c))return false;for(const k in c){if(k==="coins")S.coins=(S.coins||0)-c[k];else S.res[k]-=c[k]}return true}
 const fmt=n=>n>=1e4?(n/1e3).toFixed(1)+"k":Math.floor(n);
@@ -296,14 +298,31 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh
 function resetAll(){backupNow("remise à zéro");const keep={tuto:S.tuto,theme:S.theme,snd:S.snd,vib:S.vib,mus:S.mus,mvol:S.mvol,svol:S.svol};try{localStorage.removeItem(KEY)}catch(e){}
  S=Object.assign(fresh(),keep);resetArm=0;selUp=null;upCat=0;tab="mine";const a=$("#away");if(a)a.remove();
  spawn();renderNav();$("#m").innerHTML="";render();hud()}
-function fix(){if(!S.stock)S.stock={};if(!S.buffs)S.buffs={};if(!S.pcd)S.pcd={};if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
+const RMAX=10;
+const pf=x=>String(+x.toFixed(1)).replace(".",",");
+const REL=[
+{id:"ames",n:"Chasseur d’âmes",i:"👻",c0:6,goal:"Faire 1 prestige",ok:()=>S.prestiges>=1,pos:"Pierres d’âme gagnées",pv:L=>"+"+pf(6*L)+" %",neg:"Prix de vente au marché",nv:L=>"−"+pf(1.5*L)+" %"},
+{id:"spectre",n:"Pioche spectrale",i:"⛏️",c0:8,goal:"Casser 5 000 blocs",ok:()=>S.stats.blocks>=5000,pos:"Dégâts de la pioche",pv:L=>"+"+pf(6*L)+" %",neg:"Durée de fabrication à la forge",nv:L=>"+"+pf(3*L)+" %"},
+{id:"veine",n:"Veine d’âme",i:"💎",c0:8,goal:"Atteindre le palier Grottes",ok:()=>S.tier>=3,pos:"Ressources par bloc",pv:L=>"+"+pf(6*L)+" %",neg:"Capacité de stockage",nv:L=>"−"+pf(2*L)+" %"},
+{id:"auto",n:"Automate ancien",i:"🤖",c0:10,goal:"Casser 15 000 blocs",ok:()=>S.stats.blocks>=15000,pos:"Dégâts du mineur automatique",pv:L=>"+"+pf(8*L)+" %",neg:"Dégâts de tes coups à la main",nv:L=>"−"+pf(2*L)+" %"},
+{id:"marchand",n:"Pièce du marchand",i:"🪙",c0:10,goal:"Livrer 60 contrats",ok:()=>S.ctDone>=60,pos:"Prix de vente au marché",pv:L=>"+"+pf(4*L)+" %",neg:"Prix d’achat au marché",nv:L=>"+"+pf(2*L)+" %"},
+{id:"braise",n:"Braise éternelle",i:"🔥",c0:10,goal:"Fabriquer 1 500 lingots",ok:()=>(S.stats.ing||0)>=1500,pos:"Chance de lingot en double",pv:L=>"+"+pf(5*L)+" %",neg:"Ingrédients nécessaires",nv:L=>"+"+pf(3*L)+" %"},
+{id:"or",n:"Pépite dorée",i:"✨",c0:10,goal:"Casser 10 pierres dorées",ok:()=>(S.stats.gold||0)>=10,pos:"Chance de pierre dorée",pv:L=>"+"+pf(.5*L)+" point"+(L>2?"s":""),neg:"Dégâts de la pioche",nv:L=>"−"+pf(1.5*L)+" %"},
+{id:"golem",n:"Cœur de golem",i:"💥",c0:12,goal:"Taper 30 000 fois sur le bloc",ok:()=>S.stats.taps>=30000,pos:"Chance de coup critique",pv:L=>"+"+pf(2*L)+" %",neg:"Dégâts de base",nv:L=>"−"+pf(1.5*L)+" %"},
+{id:"oeil",n:"Œil de dragon",i:"🐉",c0:12,goal:"Atteindre le palier Cœur de la Terre",ok:()=>S.tier>=7,pos:"Chance de minerais rares",pv:L=>"+"+pf(6*L)+" %",neg:"Vie des blocs",nv:L=>"+"+pf(3*L)+" %"},
+{id:"sceau",n:"Sceau royal",i:"📜",c0:14,goal:"Livrer 120 contrats",ok:()=>S.ctDone>=120,pos:"Contrats en même temps (+1 au niv. 3, +2 au niv. 8)",pv:L=>"+"+(L>=8?2:L>=3?1:0),neg:"Taille des commandes",nv:L=>"+"+pf(3*L)+" %"},
+{id:"sablier",n:"Sablier brisé",i:"⏳",c0:14,goal:"Jouer 25 heures",ok:()=>(S.stats.time||0)>=90000,pos:"Durée du minage hors ligne",pv:L=>"+"+pf(1.6*L)+" h",neg:"Gain hors ligne",nv:L=>"−"+pf(4*L)+" %"},
+{id:"aimant",n:"Aimant à minerai",i:"🧲",c0:16,goal:"Faire 5 prestiges",ok:()=>S.prestiges>=5,pos:"Capacité de stockage",pv:L=>"+"+pf(10*L)+" %",neg:"Délai entre deux coups",nv:L=>"+"+pf(1.5*L)+" %"}];
+function RL(id){return(S.rel&&S.rel.lv&&S.rel.lv[id])|0}
+const relCost=(r,L)=>L<=0?r.c0:Math.ceil(r.c0*.8*Math.pow(1.28,L-1));
+function fix(){if(!S.stock)S.stock={};if(!S.buffs)S.buffs={};if(!S.pcd)S.pcd={};if(S.fq==null)S.fq=1;if(!S.rel)S.rel={ok:{},own:{},act:""};if(S.rel.pk==null||S.rel.pk===0||S.rel.pk===1)S.rel.pk="";if(!S.rel.lv){S.rel.lv={};const oc={auto:40,marchand:50,braise:50,golem:60,sablier:60,oeil:70,sceau:80,aimant:90};let ref=0;for(const id in S.rel.own)if(S.rel.own[id]){const r=REL.find(x=>x.id===id);S.rel.lv[id]=1;S.rel.ok[id]=1;ref+=Math.max(0,(oc[id]||0)-(r?r.c0:0))}if(S.pl)for(const k in D.pres)for(let l=0;l<(S.pl[k]||0);l++)ref+=D.pres[k].cost(l);S.pl={};S.souls=(S.souls||0)+ref;S.rel.act="";S.rel.own={}}if(!Array.isArray(S.ct))S.ct=[];if(S.ctDone==null)S.ctDone=0;if(S.svol==null)S.svol=.6;if(S.mus==null)S.mus=1;if(S.mvol==null)S.mvol=.5;if(S.tb==null)S.tb=1e9;if(!S.sk)S.sk={};if(S.mn&&Object.keys(S.mn).length)setTimeout(()=>{refundMiners();save();render()},0);if(!S.ach)S.ach={};if(S.coins==null)S.coins=0;if(!S.mk)S.mk={};if(!S.stats)S.stats={blocks:0,taps:0,ing:0,o:{},i:{}};if(!S.stats.o)S.stats.o={};if(!S.stats.i)S.stats.i={};if(!S.q)S.q={};if(S.job){S.jobs=(S.jobs||[]).concat([S.job]);delete S.job}if(!Array.isArray(S.jobs))S.jobs=[]}
 function exp(){return btoa(JSON.stringify(S))}
 function imp(t){try{const o=JSON.parse(atob(t.trim()));if(!o||typeof o.res!=="object")throw 0;S=Object.assign(fresh(),o);fix();save();spawn();render();return true}catch(e){return false}}
 // ===== MINAGE =====
 const nAch=()=>Object.keys(S.ach).length;
-const yLv=()=>{const l=lv("yield");return .1*Math.min(l,15)+.05*Math.max(0,l-15)},yMult=()=>(1+yLv())*(1+.1*pl("yield"))*(1+.01*nAch())*(pb("onguent")?1.2:1);
+const yLv=()=>{const l=lv("yield");return .1*Math.min(l,15)+.05*Math.max(0,l-15)},yMult=()=>(1+yLv())*(1+.06*RL("veine"))*(1+.01*nAch())*(pb("onguent")?1.2:1);
 const yRange=k=>{const o=D.ores[k],m=yMult();return[Math.max(1,Math.round(o.q[0]*m)),Math.max(1,Math.round(o.q[1]*m))]};
-const goldP=()=>.015+.005*pl("gold");
+const goldP=()=>.015+.005*RL("or");
 const pb=id=>!!(S.buffs&&S.buffs[id]>Date.now());
 const pBase=f=>Math.max(50,Math.round(cap()*f/10)*10);
 const POT=[
@@ -318,24 +337,13 @@ const anyPot=()=>POT.some(q=>pb(q.id));
 function brewPot(id){if(!ATELIER)return;const x=POT.find(q=>q.id===id);if(!x||S.tier<x.t||Date.now()<(S.pcd[id]||0)||anyPot())return;if(!pay(x.cost()))return;S.buffs[id]=Date.now()+x.dur*1000;S.pcd[id]=Date.now()+2*x.dur*1000;sfx.buy();save();render()}
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const buffTxt=()=>POT.filter(x=>pb(x.id)).map(x=>x.i+" "+mmss(S.buffs[x.id]-Date.now())).join(" · ");
-const REL=[
-{id:"auto",n:"Automate ancien",i:"🤖",cost:40,goal:"Casser 15 000 blocs",ok:()=>S.stats.blocks>=15000,pos:"Mineur automatique +60 % de dégâts",neg:"Tes coups à la main : -25 % de dégâts"},
-{id:"marchand",n:"Pièce du marchand",i:"🪙",cost:50,goal:"Livrer 60 contrats",ok:()=>S.ctDone>=60,pos:"Les prix de vente ne baissent plus quand tu vends",neg:"Les prix d’achat montent de 20 %"},
-{id:"braise",n:"Braise éternelle",i:"🔥",cost:50,goal:"Fabriquer 1 500 lingots",ok:()=>(S.stats.ing||0)>=1500,pos:"Chaque fournée donne 2 lingots",neg:"Les ingrédients coûtent 50 % de plus"},
-{id:"golem",n:"Cœur de golem",i:"💥",cost:60,goal:"Taper 30 000 fois sur le bloc",ok:()=>S.stats.taps>=30000,pos:"+10 % de chance de critique, critiques ×3",neg:"Dégâts de base : -15 %"},
-{id:"sablier",n:"Sablier brisé",i:"⏳",cost:60,goal:"Jouer 25 heures",ok:()=>(S.stats.time||0)>=90000,pos:"Le minage hors ligne dure 24 h au lieu de 8 h",neg:"Il rapporte 40 % de moins"},
-{id:"oeil",n:"Œil de dragon",i:"🐉",cost:70,goal:"Atteindre le palier Cœur de la Terre",ok:()=>S.tier>=7,pos:"Minerais rares bien plus fréquents (×1,6)",neg:"Les blocs ont 30 % de vie en plus"},
-{id:"sceau",n:"Sceau royal",i:"📜",cost:80,goal:"Livrer 120 contrats",ok:()=>S.ctDone>=120,pos:"Un contrat de plus en même temps",neg:"Les commandes sont 30 % plus grosses"},
-{id:"aimant",n:"Aimant à minerai",i:"🧲",cost:90,goal:"Faire 5 prestiges",ok:()=>S.prestiges>=5,pos:"Stockage ×2",neg:"Coups 15 % plus lents"}];
-const RA=id=>!!(S.rel&&S.rel.act===id&&S.rel.own[id]);
-const luckF=()=>(1+.1*lv("luck"))*(RA("oeil")?1.6:1)*(pb("trefle")?1.4:1),hpF=()=>RA("oeil")?1.3:1,spdD=()=>(RA("aimant")?1.15:1)*(pb("poudre")?.85:1);
-const critP=()=>.04*lv("crit")+(RA("golem")?.1:0)+(pb("encens")?.1:0);
+const luckF=()=>(1+.1*lv("luck"))*(1+.06*RL("oeil"))*(pb("trefle")?1.4:1),hpF=()=>1+.03*RL("oeil"),spdD=()=>(1+.015*RL("aimant"))*(pb("poudre")?.85:1);
+const critP=()=>.04*lv("crit")+.02*RL("golem")+(pb("encens")?.1:0);
 function checkRel(){for(const r of REL)if(!S.rel.ok[r.id]&&r.ok())S.rel.ok[r.id]=1}
-function buyRel(id){const r=REL.find(x=>x.id===id);if(!r||!S.rel.ok[id]||S.rel.own[id]||S.souls<r.cost)return;S.souls-=r.cost;S.rel.own[id]=1;if(!S.rel.act)S.rel.act=id;save();render()}
-function actRel(id){if(!S.rel.own[id])return;S.rel.act=S.rel.act===id?"":id;save();render()}
-function minageHTML(){return `<div class="row"><span>Dégâts par coup</span><b>${nfr(dmg(),1)}</b></div><div class="row"><span>Délai entre deux coups</span><b>${nfr(.3*spdD()*Math.pow(.92,lv("speed")))} s</b></div><div class="row"><span>Chance de coup critique</span><b>${Math.round(critP()*100)} %</b></div><div class="row"><span>Butin par bloc</span><b>×${nfr(yMult())} (+${Math.round((yMult()-1)*100)} %)</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">Rendement +${Math.round(yLv()*100)} % · Prestige +${10*pl("yield")} % · Succès +${nAch()} % (cumulés)</div><div class="row"><span>Chance de pierre dorée</span><b>${nfr(goldP()*100,1)} %</b></div><div class="row"><span>Chance de minerais rares</span><b>+${10*lv("luck")} %</b></div>`}
+function buyRel(id){const r=REL.find(x=>x.id===id);if(!r||!S.rel.ok[id])return;const kind=RL(id)>0?"l":"u";if(S.rel.pk&&(S.rel.pk!==kind||kind==="u"))return;const L=RL(id);if(L>=RMAX)return;const c=relCost(r,L);if(S.souls<c)return;S.souls-=c;S.rel.lv[id]=L+1;S.rel.pk=kind;sfx.buy&&sfx.buy();save();render()}
+function minageHTML(){return `<div class="row"><span>Dégâts par coup</span><b>${nfr(dmg(),1)}</b></div><div class="row"><span>Délai entre deux coups</span><b>${nfr(.3*spdD()*Math.pow(.92,lv("speed")))} s</b></div><div class="row"><span>Chance de coup critique</span><b>${Math.round(critP()*100)} %</b></div><div class="row"><span>Butin par bloc</span><b>×${nfr(yMult())} (+${Math.round((yMult()-1)*100)} %)</b></div><div class="mut" style="font-size:12px;margin-bottom:4px">Rendement +${Math.round(yLv()*100)} % · Reliques +${6*RL("veine")} % · Succès +${nAch()} % (cumulés)</div><div class="row"><span>Chance de pierre dorée</span><b>${nfr(goldP()*100,1)} %</b></div><div class="row"><span>Chance de minerais rares</span><b>+${10*lv("luck")} %</b></div>`}
 const nfr=(x,d)=>x.toLocaleString("fr-FR",{maximumFractionDigits:d==null?2:d});
-function dmg(){return D.picks[S.pick].d*(1+.1*pl("dmg"))*(1+.05*lv("pow"))*(1+.01*nAch())*(RA("golem")?.85:1)*(pb("mortier")?1.2:1)}
+function dmg(){return D.picks[S.pick].d*(1+.06*RL("spectre"))*(1+.05*lv("pow"))*(1+.01*nAch())*(1-.015*RL("golem"))*(1-.015*RL("or"))*(pb("mortier")?1.2:1)}
 function spawn(){
  const luck=luckF();let pool=[],tot=0;
  for(const id in D.ores){const o=D.ores[id];if(o.t<=S.depth){const w=o.w*(o.w<15?luck:1);pool.push([id,w]);tot+=w}}
@@ -373,7 +381,7 @@ function artRetry(){clearTimeout(artRetry.t);if(artTry>=4||!artMissing().length)
 function loadArt(force,miss){
  if(!/^https?:$/.test(location.protocol))return;
  artLast=Date.now();
- const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages","icone-cadenas"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);
+ const names=["fond-mine","fond-jeu","pioche","icone-inventaire","icone-reglages","icone-cadenas"];["mine","inv","forge","up","quest","pres"].forEach(n=>names.push("icone-nav-"+n));for(const k in D.ups)names.push("icone-up-"+k);REL.forEach(r=>names.push("icone-rel-"+r.id));
  for(let i=0;i<D.tiers.length;i++)names.push("fond-"+i);
  for(let i=0;i<D.picks.length;i++)names.push("pioche-"+i);
  names.push("bloc-dore");for(const k in D.ores)names.push("bloc-"+k,"icone-"+k,"bloc-dore-"+k);
@@ -409,7 +417,7 @@ function burst(col){const s=$("#stage");if(!s)return;for(let i=0;i<8;i++){const 
 function updBar(){if(!blk||!$("#hp"))return;const f=Math.max(0,blk.hp/blk.max);$("#hp i").style.width=f*100+"%";$("#hpt").textContent=Math.ceil(Math.max(0,blk.hp))+" / "+blk.max;$("#blk").style.setProperty("--cr",(1-f)*.55)}
 function float(t,col){const s=$("#stage");if(!s)return;const e=document.createElement("div");e.className="fl";e.textContent=t;e.style.color=col||"#fff";e.style.left=(40+Math.random()*20)+"%";e.style.top="30%";s.appendChild(e);setTimeout(()=>e.remove(),800)}
 function hit(auto){
- if(!blk)return;let d=dmg()*(auto?(.5+.05*lv("autod"))*(1+.05*pl("auto"))*(RA("auto")?1.6:1)*(pb("graisse")?1.3:1):(RA("auto")?.75:1));const cr=Math.random()<critP();if(cr)d*=RA("golem")?3:2;blk.hp-=d;
+ if(!blk)return;let d=dmg()*(auto?(.5+.05*lv("autod"))*(1+.08*RL("auto"))*(pb("graisse")?1.3:1):(1-.02*RL("auto")));const cr=Math.random()<critP();if(cr)d*=2;blk.hp-=d;
  const b=$("#blk");if(b){b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit")}
  const p=$("#pk");if(p){p.style.filter=(art("pioche-"+S.pick)||art("pioche"))?"drop-shadow(0 2px 2px #0006)":"hue-rotate("+S.pick*55+"deg) drop-shadow(0 2px 2px #0006)";p.classList.remove("sw");void p.offsetWidth;p.classList.add("sw")}
  float((cr?"✦ -":"-")+Math.round(d*10)/10,cr?"#ffd23f":null);sfx.hit();
@@ -443,11 +451,11 @@ function tap(ev){
  if(botTap(ev)){botUntil=Date.now()+60000;tapLog=[];S.stats.bot=(S.stats.bot||0)+1;toast("Clics automatiques détectés : les coups à la main sont bloqués 60 s. Le mineur automatique continue.");return}
  const cd=300*spdD()*Math.pow(.92,lv("speed"));const n=performance.now();if(n-tapAt<cd)return;tapAt=n;if(blk&&blk.hp<1e8){S.stats.taps++;hit()}}
 // ===== PROGRESSION HORS LIGNE =====
-const OFF_RATE0=.5,OFF_MAX0=8*3600,OFF_RATE=()=>OFF_RATE0*(RA("sablier")?.6:1),OFF_MAX=()=>OFF_MAX0*(RA("sablier")?3:1); // le mineur auto rapporte 50 % de son rythme normal, pendant 8 h maximum
+const OFF_RATE0=.5,OFF_MAX0=8*3600,OFF_RATE=()=>OFF_RATE0*(1-.04*RL("sablier")),OFF_MAX=()=>OFF_MAX0+5760*RL("sablier"); // le mineur auto rapporte 50 % de son rythme normal, pendant 8 h maximum
 function offline(){
  const now=Date.now(),el=Math.min(OFF_MAX(),(now-(S.seen||now))/1000);S.seen=now;
  if(!lv("auto")||el<30)return;
- let budget=el*.25*lv("auto")*OFF_RATE()*(RA("auto")?1.6:1)*(1+.08*pl("off"))*(1+.05*pl("auto"))*dmg()*(.5+.05*lv("autod")),n=0;const gain={};
+ let budget=el*.25*lv("auto")*OFF_RATE()*(1+.08*RL("auto"))*dmg()*(.5+.05*lv("autod")),n=0;const gain={};
  const pool=[];let tot=0;const luck=luckF();
  for(const id in D.ores){const o=D.ores[id];if(o.t<=S.depth){const w=o.w*(o.w<15?luck:1);pool.push([id,w]);tot+=w}}
  while(n++<20000){
@@ -463,8 +471,8 @@ function offline(){
  document.body.appendChild(a);save();
 }
 // ===== FORGE =====
-const dur=id=>D.recipes[id].time*1000*Math.pow(.9,lv("forge"))*(pb("huile")?.6:1);
-const rc=r=>{const o={};for(const k in r.cost)o[k]=RA("braise")?Math.ceil(r.cost[k]*1.5):r.cost[k];return o};
+const dur=id=>D.recipes[id].time*1000*Math.pow(.9,lv("forge"))*(1+.03*RL("spectre"))*(pb("huile")?.6:1);
+const rc=r=>{const o={};for(const k in r.cost)o[k]=RL("braise")?Math.ceil(r.cost[k]*(1+.03*RL("braise"))):r.cost[k];return o};
 const ecoP=()=>Math.min(.9,.06*lv("eco"));
 function ecoRefund(r){if(Math.random()>=ecoP())return 0;for(const k in r.cost){const v=have(k)+r.cost[k];S.res[k]=D.ores[k]?Math.min(v,Math.max(cap(),have(k))):v}S.stats.eco=(S.stats.eco||0)+1;return 1}
 const slots=()=>1+lv("slots");
@@ -472,7 +480,7 @@ function startJob(id,all){const r=D.recipes[id];if(S.jobs.length>=slots()||r.t>S
  if(!(n>=1))return;const c={};for(const k in rr)c[k]=rr[k]*n;
  if(!pay(c))return;S.jobs.push({id,end:Date.now()+dur(id),left:n-1});render()}
 let lastStock=0;
-function autoStock(){if(!S.stock||!lv("stk"))return;const ro=id=>D.recipes[id].out*(RA("braise")?2:1);
+function autoStock(){if(!S.stock||!lv("stk"))return;const ro=id=>D.recipes[id].out*(1+.05*RL("braise"));
  const pend=id=>S.jobs.reduce((a,j)=>a+(j.id===id?(j.left+1)*ro(id):0),0);
  let started=false;for(let guard=0;guard<12&&S.jobs.length<slots();guard++){
   const free=slots()-S.jobs.length;
@@ -483,7 +491,7 @@ function autoStock(){if(!S.stock||!lv("stk"))return;const ro=id=>D.recipes[id].o
   if(!ok)break}
  if(started)render(true)}
 function tickJob(){let done=0;
- S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];const ro=r.out*(RA("braise")?2:1);S.res[j.id]=have(j.id)+ro;ecoRefund(r);done++;S.stats.ing=(S.stats.ing||0)+ro;S.stats.i[j.id]=(S.stats.i[j.id]||0)+ro;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
+ S.jobs=S.jobs.map(j=>{while(j&&Date.now()>=j.end){const r=D.recipes[j.id];const ro=r.out*(Math.random()<.05*RL("braise")?2:1);S.res[j.id]=have(j.id)+ro;ecoRefund(r);done++;S.stats.ing=(S.stats.ing||0)+ro;S.stats.i[j.id]=(S.stats.i[j.id]||0)+ro;j=j.left>0?{id:j.id,end:j.end+dur(j.id),left:j.left-1}:null}return j}).filter(Boolean);
  if(done){sfx.ding();render(true)}}
 // ===== ACHATS =====
 function buyPick(){const p=D.picks[S.pick+1];if(p&&pay(p.cost)){S.pick++;sfx.buy();render()}}
@@ -491,9 +499,12 @@ const TBLK=[0,40,100,200,400,700,1000,1500,2200,3000];
 function buyTier(){const t=D.tiers[S.tier+1];if(t&&S.tb>=TBLK[S.tier+1]&&pay(t.cost)){S.tier++;S.tb=0;S.depth=S.tier;sfx.up();spawn();render()}}
 function buyUp(k){const u=D.ups[k],l=lv(k);if(l<u.max&&u.t<=S.tier&&pay(u.cost(l))){S.up[k]=l+1;sfx.buy();render()}}
 function buyPres(k){const c=D.pres[k].cost(pl(k));if(pl(k)<D.pres[k].max&&S.souls>=c){S.souls-=c;S.pl[k]=pl(k)+1;render()}}
-function soulGain(){return Math.floor(Math.sqrt(S.run/400)*(1+.1*pl("soul"))*(1+.25*Math.max(0,S.tier-D.presTier)))}
+function soulGain(){return Math.floor(Math.sqrt(S.run/600)*(1+.06*RL("ames"))*(1+.25*Math.max(0,S.tier-D.presTier)))}
 const BKEY="miniminer_v1_avant";
 function backupNow(why){try{localStorage.setItem(BKEY,JSON.stringify({t:Date.now(),why,s:S}))}catch(e){}}
+function openDepth(){const o=document.createElement("div");o.className="mdl";
+ o.innerHTML=`<div class="mdb"><h3>Changer de profondeur</h3><div class="dpl">${D.tiers.map((t,i)=>{if(i>S.tier)return `<div class="drow lock"><span class="dno">${String(i+1).padStart(2,"0")}</span><span>${LOCK()} ${t.n}</span></div>`;const nw=Object.keys(D.ores).filter(k=>D.ores[k].t===i);return `<button class="drow${i===S.depth?" on":""}" data-mk="${i}"><span class="dno">${String(i+1).padStart(2,"0")}</span><span class="dn">${t.n}</span><span class="di">${nw.map(k=>`<i class="dot" style="background:url(${tex(k)}) center/cover"></i>`).join("")}</span></button>`}).join("")}</div><div class="mdr" style="margin-top:8px"><button class="b alt" data-mk="x">Fermer</button></div></div>`;
+ o.onclick=e=>{const x=e.target.closest("[data-mk]");if(!x&&e.target!==o)return;o.remove();if(x&&x.dataset.mk!=="x"){S.depth=+x.dataset.mk;spawn();render();hud()}};document.body.appendChild(o)}
 function ask(msg,ok,cb,title){const o=document.createElement("div");o.className="mdl";o.innerHTML=`<div class="mdb"><h3>${title||"Confirmer"}</h3><p>${msg}</p><div class="mdr"><button class="b alt" data-mk="0">Annuler</button><button class="b" data-mk="1">${ok||"Continuer"}</button></div></div>`;
  o.onclick=e=>{const x=e.target.closest("[data-mk]");if(!x&&e.target!==o)return;o.remove();if(x&&x.dataset.mk==="1")cb()};document.body.appendChild(o)}
 function undoBackup(){const b0=JSON.parse(localStorage.getItem(BKEY)||"null");if(!b0||!b0.s)return;ask("Revenir à ta partie d’avant le "+b0.why+" ? Ta partie actuelle sera remplacée.","Revenir en arrière",undoDo,"Revenir en arrière")}
@@ -505,7 +516,7 @@ function doPrestige(){
 function doPrestige2(g){
  backupNow("prestige");const keep={tuto:S.tuto,svol:S.svol,mus:S.mus,mvol:S.mvol,souls:S.souls+g,pl:S.pl,prestiges:S.prestiges+1,stats:S.stats,q:S.q,ach:S.ach,ctDone:S.ctDone,rel:S.rel,fq:S.fq,theme:S.theme,snd:S.snd,vib:S.vib};
  S=Object.assign(fresh(),keep);
- S.res.stone=pl("start")*50;S.res.copper=pl("start")*10;sfx.pres();
+ S.rel.pk="";sfx.pres();
  spawn();save();render();
 }
 // ===== INTERFACE =====
@@ -539,7 +550,7 @@ const TUT=[
 {t:"forge",h:"La forge",x:"Elle transforme les minerais en lingots : cuivre, fer, or, acier, puis les alliages bronze, électrum et étherium. Choisis ×1, ×5, ×10, ×25 ou Max en haut de l’écran : la quantité s’applique à toutes les recettes. Des fours supplémentaires se débloquent plus loin."},
 {t:"up",h:"Améliorations",x:"Cinq catégories : Minage, Mineur, Forge, Pioche et Paliers. Une bordure verte veut dire que tu peux acheter. Pour descendre au palier suivant, il faut les ressources, des pièces et un nombre de blocs cassés. Les pioches demandent aussi des pièces : gagne-les avec le marché et les contrats."},
 {t:"quest",h:"Quêtes et succès",x:"Les quêtes donnent des pièces. Les succès donnent +1 % de dégâts et de ressources chacun, pour toujours. Un point vert sur l’onglet veut dire qu’une récompense t’attend."},
-{t:"pres",h:"Prestige et reliques",x:"Dès le palier Grottes, le prestige te fait recommencer avec des bonus permanents payés en pierres d’âme, dont l’Œil doré. Une sauvegarde est faite juste avant, et tu peux revenir en arrière pendant 7 jours. L’onglet « Reliques » propose des objets à débloquer puis acheter en pierres d’âme : une seule active à la fois, avec un point fort et un point faible."},
+{t:"pres",h:"Prestige et reliques",x:"Dès le palier Grottes, le prestige te fait recommencer avec des pierres d’âme. Une sauvegarde est faite juste avant, et tu peux revenir en arrière pendant 7 jours. Avec les pierres d’âme, tu débloques des reliques puis tu les montes de niveau. Toutes sont actives en même temps, chacune avec un avantage et un petit malus qui grandissent ensemble."},
 {t:"set",h:"Réglages et statistiques",x:"Le bouton ⚙️ en haut à droite ouvre les réglages (musique, effets, sauvegarde, aide) et les statistiques : dégâts, butin par bloc, chance de critique, récompenses possibles et mineur automatique."},
 {t:"mine",h:"Bon minage !",x:"Tu peux revoir ce guide à tout moment dans ⚙️, carte « Aide ». Avance à ton rythme : le jeu continue de miner pendant que tu es absent."}];
 function tutoShow(i){tutoI=i;const st=TUT[i];tab=st.t;if(st.t==="inv")invCat=0;if(st.t==="up")upCat=0;renderNav();$("#m").innerHTML="";render();
@@ -566,7 +577,7 @@ function invFill(){const e=document.querySelector("#invm .chips");if(e)e.innerHT
 function openInv(){if($("#invm"))return;const a=document.createElement("div");a.id="invm";
  a.innerHTML=`<div class="card"><h3>Inventaire <span class="mut">(max ${cap()} par minerai)</span></h3><div class="chips"></div><div style="margin-top:10px"><button class="b" data-ivx="1">Fermer</button></div></div>`;
  a.onclick=e=>{if(e.target===a)a.remove()};document.body.appendChild(a);invFill()}
-function hud(){checkAch();checkRel();const mm=$("#mm");if(mm)mm.innerHTML=minageHTML();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const ib=document.querySelector('#nav [data-t="inv"]');if(ib)ib.classList.toggle("ping",ctReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><div class="depth"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b></div><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts<br>Butin ×${nfr(yMult())}<span id="bf" style="display:block;font-size:12px">${buffTxt()}</span></span></div></div><button class="gear${tab==="set"?" on":""}" data-t="set" aria-label="Réglages">${art("icone-reglages")?`<img src="${art("icone-reglages")}" alt="">`:"⚙️"}</button>`}
+function hud(){checkAch();checkRel();const mm=$("#mm");if(mm)mm.innerHTML=minageHTML();const qb=document.querySelector('#nav [data-t="quest"]');if(qb)qb.classList.toggle("ping",qReady());const ib=document.querySelector('#nav [data-t="inv"]');if(ib)ib.classList.toggle("ping",ctReady());const h=$("#hud");if(!h)return;h.innerHTML=`<div class="plates" style="margin:0;width:100%"><button class="depth" data-dp="1" aria-label="Changer de profondeur"><small>PROFONDEUR</small><b>${String(S.depth+1).padStart(2,"0")}</b><em>▾</em></button><div class="zone"><small>Zone actuelle</small><b>${D.tiers[S.depth].n}</b><span>${D.picks[S.pick].n} · ${Math.round(dmg()*10)/10} dégâts<br>Butin ×${nfr(yMult())}<span id="bf" style="display:block;font-size:12px">${buffTxt()}</span></span></div></div><button class="gear${tab==="set"?" on":""}" data-t="set" aria-label="Réglages">${art("icone-reglages")?`<img src="${art("icone-reglages")}" alt="">`:"⚙️"}</button>`}
 const QCH=[];
 (function(){const add=(id,cat,txt,cur,t,vis)=>QCH.push({id,cat,txt,cur,t,vis:vis||(()=>true)});
  add("blocks",0,n=>`Casser ${n} blocs`,()=>S.stats.blocks,[25,100,300,800,2000,5000,12000,30000]);
@@ -578,8 +589,8 @@ const QCH=[];
  add("pick",2,n=>`Fabriquer : ${D.picks[n].n}`,()=>S.pick,[1,2,3,4,5,6,7,8]);
  for(const k in D.ups){const u=D.ups[k];add("u_"+k,2,n=>`${u.n} : niveau ${n}`,()=>lv(k),[...[1,3,5,8,10,15,20,25,30].filter(x=>x<=u.max),...([1,3,5,8,10,15,20,25,30].includes(u.max)?[]:[u.max])],()=>u.t<=S.tier)}
  add("gold",0,n=>`Casser ${n} pierre${n>1?"s":""} dorée${n>1?"s":""} ✨`,()=>S.stats.gold||0,[1,5,15,40,100,250]);
- add("pu",2,n=>`Améliorer ${n} fois ton prestige`,()=>Object.keys(D.pres).reduce((a,k)=>a+pl(k),0),[1,5,10,20,35,55]);
- add("rel",2,n=>`Posséder ${n} relique${n>1?"s":""}`,()=>Object.keys(S.rel.own).filter(k=>S.rel.own[k]).length,[1,2,4,6,8]);
+ add("pu",2,n=>`Monter tes reliques de ${n} niveau${n>1?"x":""} au total`,()=>Object.values(S.rel.lv||{}).reduce((a,b)=>a+b,0),[1,5,10,25,50,100]);
+ add("rel",2,n=>`Posséder ${n} relique${n>1?"s":""}`,()=>Object.values(S.rel.lv||{}).filter(x=>x>0).length,[1,2,4,6,9,12]);
  add("pres",2,n=>`Faire ${n} prestige${n>1?"s":""}`,()=>S.prestiges,[1,3,5,10,25,50]);
  add("ct",1,n=>`Terminer ${n} contrats`,()=>S.ctDone||0,[1,5,15,40,100])})();
 const qIdx=c=>S.q[c.id]||0,qDone=c=>qIdx(c)<c.t.length&&c.cur()>=c.t[qIdx(c)],qReady=()=>QCH.some(c=>c.vis()&&qDone(c));
@@ -603,9 +614,9 @@ function checkAch(){const nw=ACH.filter(a=>!S.ach[a.id]&&a.cur()>=a.t);if(!nw.le
  toast(nw.length===1?"🏆 Succès : "+nw[0].txt:"🏆 "+nw.length+" succès débloqués")}
 let qCat=0,setCat=0,prCat=0,fCat=0,invCat=0,mkMode=0,lastUI=0;
 // ===== CONTRATS =====
-const ctLvl=()=>Math.min(10,Math.floor((S.ctDone||0)/5)),ctSlots=()=>3+(ctLvl()>=3?1:0)+(ctLvl()>=7?1:0)+(RA("sceau")?1:0);
+const ctLvl=()=>Math.min(10,Math.floor((S.ctDone||0)/5)),ctSlots=()=>3+(ctLvl()>=3?1:0)+(ctLvl()>=7?1:0)+(RL("sceau")>=3?1:0)+(RL("sceau")>=8?1:0);
 const ctOk=c=>!!(c&&c.need&&Object.keys(c.need).every(k=>have(k)>=c.need[k])),ctReady=()=>S.ct.some(ctOk);
-function ctGen(){const T=S.tier,L=ctLvl(),V=(60+40*T)*(1+.18*L)*(RA("sceau")?1.3:1),pool=Object.keys(D.ores).filter(k=>D.ores[k].t<=T),ing=Object.keys(D.recipes).filter(k=>D.recipes[k].t<=T),
+function ctGen(){const T=S.tier,L=ctLvl(),V=(60+40*T)*(1+.18*L)*(1+.03*RL("sceau")),pool=Object.keys(D.ores).filter(k=>D.ores[k].t<=T),ing=Object.keys(D.recipes).filter(k=>D.recipes[k].t<=T),
   rare=pool.filter(k=>D.ores[k].t>=Math.max(1,T-2)&&D.ores[k].t>=1),n=Math.min(3,1+Math.floor(Math.random()*3)+(L>=4?1:0)+(L>=8?1:0)),need={};
  for(let i=0;i<n;i++){const useIng=ing.length&&Math.random()<.4+.03*L,hard=Math.random()<.07*L&&rare.length,list=useIng?ing:hard?rare:pool,k=list[Math.floor(Math.random()*list.length)];if(need[k])continue;
   need[k]=Math.min(Math.max(2,Math.round(V/n/val(k))),useIng?30+5*L:Math.max(2,cap()))}
@@ -635,11 +646,11 @@ function refundMiners(){if(!S.mn||!Object.keys(S.mn).length)return;
  S.mn={}}
 const _vm={};
 function val(k){if(D.ores[k])return D.ores[k].v;if(_vm[k])return _vm[k];const r=D.recipes[k];let t=0;for(const c in r.cost)t+=val(c)*r.cost[c];return _vm[k]=t/r.out*1.2}
-const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(RA("marchand")?0:S.sk[k]||0))*(1+.05*pl("coin"))*10)/10),buyP=k=>Math.ceil(val(k)*3*(1+.05*(S.mk[k]||0))*(RA("marchand")?1.2:1));
+const sellP=k=>Math.max(.1,Math.round(val(k)/(1+.03*(S.sk[k]||0))*(1+.04*RL("marchand"))*(1-.015*RL("ames"))*10)/10),buyP=k=>Math.ceil(val(k)*3*(1+.05*(S.mk[k]||0))*(1+.02*RL("marchand")));
 function sell(k,n){const q=n==="all"?have(k):Math.min(have(k),+n);if(!(q>0))return;const so=S.sk[k]||0;let c=0;for(let i=0;i<q;i++)c+=val(k)/(1+.03*(so+i));S.res[k]=have(k)-q;S.coins=(S.coins||0)+c;S.sk[k]=so+q;sfx.buy();save();render()}
 function buy(k,n){let q=+n;if(!k.startsWith("ing_"))q=Math.min(q,cap()-have(k));const m=S.mk[k]||0;let c=0,d=0;while(d<q){const pr=Math.ceil(val(k)*3*(1+.05*(m+d)));if((S.coins||0)<c+pr)break;c+=pr;d++}if(!d)return;S.coins-=c;S.res[k]=have(k)+d;S.mk[k]=m+d;sfx.buy();save();render()}
 const setCats=()=>`<div class="cats">${["Réglages","Statistiques"].map((n,i)=>`<button class="cat${i===setCat?" on":""}" data-sc="${i}">${n}</button>`).join("")}</div>`;
-const VERSION="84";
+const VERSION="89";
 const ATELIER=false;
 const fCats=()=>`<div class="cats">${(ATELIER?["Fonderie","Atelier","Stocks"]:["Fonderie",null,"Stocks"]).map((n,i)=>n?`<button class="cat${i===fCat?" on":""}" data-fc="${i}">${n}</button>`:"").join("")}</div>`;
 const presCats=()=>`<div class="cats">${["Prestige","Reliques"].map((n,i)=>`<button class="cat${i===prCat?" on":""}" data-pc="${i}">${n}</button>`).join("")}</div>`;
@@ -680,16 +691,10 @@ function renderNow(){
    if(r.t>S.tier){h+=`<div class="card mut">${LOCK()} ${D.ingots[id].n} — palier « ${D.tiers[r.t].n} »</div>`;continue}
    h+=`<div class="card"><div class="row"><b>${D.ingots[id].n}</b><span class="mut">${Math.round(r.time*Math.pow(.9,lv("forge"))*10)/10} s</span></div>${costH(rc(r))}${lv("eco")?`<div class="mut" style="margin-top:6px">♻️ ${Math.round(ecoP()*100)} % de chance de récupérer ces ingrédients</div>`:""}<div style="margin-top:8px"><button class="b" data-f="${id}" ${S.jobs.length>=slots()||!canPay(rc(r))?"disabled":""}>Fabriquer ×${Math.max(1,Math.min(S.fq==="max"?99:(+S.fq||1),nmax(r),99))}</button>${nmax(r)>(S.fq==="max"?99:(+S.fq||1))&&S.fq!=="max"?` <span class="mut">(jusqu’à ${Math.min(99,nmax(r))})</span>`:""}</div></div>`}
  }
- if(tab==="pres"&&prCat===1){
-  checkRel();const own=REL.filter(r=>S.rel.own[r.id]).length;
-  h+=presCats()+`<div class="card"><h3>Reliques</h3><div class="mut">Remplis l’objectif d’une relique pour pouvoir l’acheter avec tes pierres d’âme (<b>${S.souls}</b> disponibles). Une fois achetée, elle est à toi pour toujours, même après un prestige. Une seule relique peut être active à la fois, et tu peux en changer quand tu veux. Chacune a un point fort et un point faible.</div></div>`;
-  for(const r of REL){const ok=S.rel.ok[r.id],own=S.rel.own[r.id],on=S.rel.act===r.id;
-   h+=`<div class="card${on?" ok":""}"><div class="row"><b>${r.i} ${r.n}</b><span class="mut">${on?"✔ Active":own?"Possédée":ok?"Objectif atteint":"Verrouillée"}</span></div><div style="margin-top:6px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div>${ok||own?"":`<div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`}<div style="margin-top:8px">${own?`<button class="b" data-rla="${r.id}">${on?"Désactiver":"Activer"}</button>`:`<button class="b" data-rlb="${r.id}" ${ok&&S.souls>=r.cost?"":"disabled"}>${ok?r.cost+" pierres d’âme":LOCK()+" "+r.cost+" pierres d’âme"}</button>`}</div></div>`}
- }
  if(tab==="set"&&setCat===1){
   const st=S.stats,tm=Math.floor(st.time||0),nf=n=>(n||0).toLocaleString("fr-FR"),row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const qd=Object.values(S.q).reduce((a,b)=>a+b,0);
-  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${st.gold?row("Pierres dorées cassées",nf(st.gold)):""}${row("Lingots fabriqués",nf(st.ing))}${st.eco?row("Ingrédients récupérés (fonte)",nf(st.eco)+" fois"):""}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
+  h+=setCats()+`<div class="card"><h3>Mon minage</h3><div id="mm">${minageHTML()}</div></div><div class="card"><h3>Récompenses possibles</h3><div class="chips">${odds().map(([k,p])=>`<span class="chip"><i class="dot" style="background:url(${tex(k)}) center/cover"></i>${all[k].n} ${p} % · ${yRange(k).join("–")} par bloc</span>`).join("")}</div></div><div class="card"><h3>Mineur automatique</h3>${lv("auto")?`<div class="row"><span>Cadence</span><b>${lv("auto")*.25} coup/s</b></div><div class="row"><span>Dégâts par coup</span><b>${Math.round(dmg()*(.5+.05*lv("autod"))*(1+.08*RL("auto"))*10)/10}</b></div><div class="row"><span>Total</span><b>${Math.round(lv("auto")*.25*dmg()*(.5+.05*lv("autod"))*(1+.05*pl("auto"))*10)/10} dégâts/s</b></div>`:`<div class="mut">Pas encore de mineur automatique. Tu peux l’acheter dans « Amélio. », catégorie Mineur.</div>`}</div><div class="card"><h3>Général</h3>${row("Temps de jeu",Math.floor(tm/3600)+" h "+Math.floor(tm%3600/60)+" min")}${row("Blocs cassés",nf(st.blocks))}${row("Coups donnés",nf(st.taps))}${st.gold?row("Pierres dorées cassées",nf(st.gold)):""}${row("Lingots fabriqués",nf(st.ing))}${st.eco?row("Ingrédients récupérés (fonte)",nf(st.eco)+" fois"):""}${row("Quêtes terminées",nf(qd))}${row("Contrats terminés",nf(S.ctDone))}${row("Palier atteint",D.tiers[S.tier].n)}${row("Prestiges",nf(S.prestiges))}${row("Pierres d’âme",nf(S.souls))}</div>`;
   const oo=Object.keys(D.ores).filter(k=>st.o[k]>0),ii=Object.keys(D.ingots).filter(k=>st.i[k]>0);
   h+=`<div class="card"><h3>Minerais cassés</h3>${oo.length?oo.map(k=>row(D.ores[k].n,nf(st.o[k]))).join(""):`<div class="mut">Rien pour l’instant.</div>`}</div>`;
   if(ii.length)h+=`<div class="card"><h3>Lingots fabriqués</h3>${ii.map(k=>row(D.ingots[k].n,nf(st.i[k]))).join("")}</div>`;
@@ -751,12 +756,16 @@ function renderNow(){
    return `<button class="drow${i===S.depth?" on":""}" data-d="${i}"><span class="dn">${t.n}</span><span class="di">${nw.map(k=>`<i class="dot" title="${D.ores[k].n}" style="background:url(${tex(k)}) center/cover"></i>`).join("")}</span></button>`}).join("")+`</div>`;
   }
  }
- if(tab==="pres"&&prCat===0){
-  h+=presCats();const _bk=bkInfo();if(_bk)h+=`<div class="card"><h3>Annuler le dernier ${_bk.why}</h3><div class="mut">Tu peux revenir à ta partie telle qu’elle était juste avant, pendant 7 jours.</div><div style="margin-top:8px"><button class="b" data-undo="1">Revenir en arrière</button></div></div>`;const g=soulGain(),ok=S.tier>=D.presTier&&g>=1;
+ if(tab==="pres"){
+  checkRel();const _bk=bkInfo();if(_bk)h+=`<div class="card"><h3>Annuler le dernier ${_bk.why}</h3><div class="mut">Tu peux revenir à ta partie telle qu’elle était juste avant, pendant 7 jours.</div><div style="margin-top:8px"><button class="b" data-undo="1">Revenir en arrière</button></div></div>`;const g=soulGain(),ok=S.tier>=D.presTier&&g>=1;
   h+=`<div class="card"><h3>Prestige</h3><div class="mut">Pierres d’âme : <b>${S.souls}</b> · prestiges : ${S.prestiges}</div>`;
   h+=S.tier<D.presTier?`<div class="mut" style="margin-top:6px">${LOCK()} Atteins le palier « ${D.tiers[D.presTier].n} » pour le débloquer.</div>`:`<div style="margin:8px 0">Gain actuel : <b>+${g}</b> pierres d’âme</div><div class="mut" style="margin-bottom:8px">Bonus de profondeur : <b>+${25*Math.max(0,S.tier-D.presTier)} %</b> (+25 % par palier au-delà de « ${D.tiers[D.presTier].n} »)</div><button class="b" data-pr="1" ${ok?"":"disabled"}>Faire un prestige</button>`;
-  h+=`</div>`;
-  if(S.prestiges>0||S.souls>0)for(const k in D.pres){const u=D.pres[k],c=u.cost(pl(k)),mx=pl(k)>=u.max;h+=`<div class="card"><div class="row"><b>${u.n}</b><span class="mut">niv. ${pl(k)} / ${u.max}</span></div><div class="mut">${u.d}</div><div style="margin-top:8px"><button class="b" data-p="${k}" ${!mx&&S.souls>=c?"":"disabled"}>${mx?"Niveau max":c+" pierres d’âme"}</button></div></div>`}
+  h+=`</div><div class="card"><h3>Reliques</h3><div class="mut">Après chaque prestige, dépense tes pierres d’âme pour <b>débloquer une nouvelle relique</b> ou <b>monter une relique</b> que tu as déjà : <b>un choix par prestige</b> : soit tu débloques une seule nouvelle relique, soit tu montes autant de relique(s) que tu veux (tant que tu as des pierres d’âme). <b>Toutes tes reliques sont actives en même temps</b> et restent pour toujours. Chacune a un avantage et un petit malus : plus elle monte, plus les deux grandissent.</div><div style="margin-top:8px">${S.rel.pk==="u"?"✅ <b>Tu as débloqué une relique pour ce prestige.</b> Tu ne peux plus en monter avant le prochain prestige.":S.rel.pk==="l"?"✅ <b>Tu as choisi de monter tes reliques ce prestige.</b> Tu peux continuer à les monter, mais pas en débloquer une nouvelle avant le prochain prestige.":"🎯 <b>Choisis pour ce prestige :</b> débloquer une nouvelle relique, ou monter celles que tu as."}</div></div>`;
+  for(const r of REL){const ok2=S.rel.ok[r.id],L=RL(r.id),mx=L>=RMAX,c=relCost(r,L),can=ok2&&!mx&&S.souls>=c&&(!S.rel.pk||(S.rel.pk==="l"&&L>0));
+   const ic=art("icone-rel-"+r.id)?`<img src="${art("icone-rel-"+r.id)}" alt="" style="width:72%;height:72%;object-fit:contain">`:r.i;
+   h+=`<div class="card rel${L?" ok":""}"><div class="row" style="justify-content:flex-start;gap:12px"><div class="orb">${ic}${L?`<span class="rlb">${L}</span>`:""}</div><div style="flex:1"><b style="font-size:17px">${r.n}</b><div class="mut">${L?`Niveau ${L} / ${RMAX}`:ok2?"Objectif atteint":LOCK()+" Verrouillée"}</div></div></div>`+
+    (ok2?`<div style="margin-top:8px">👍 ${r.pos} : <b>${r.pv(Math.max(L,1))}</b>${L>0&&!mx?` <span class="mut">→ ${r.pv(L+1)}</span>`:""}</div><div style="margin-top:2px">👎 ${r.neg} : <b>${r.nv(Math.max(L,1))}</b>${L>0&&!mx?` <span class="mut">→ ${r.nv(L+1)}</span>`:""}</div>`:`<div style="margin-top:8px">👍 ${r.pos}</div><div class="mut" style="margin-top:2px">👎 ${r.neg}</div><div class="mut" style="margin-top:6px">🎯 Objectif : ${r.goal}</div>`)+
+    `<div class="bar" style="margin-top:8px"><i style="width:${L/RMAX*100}%"></i></div><div style="margin-top:8px"><button class="b" data-rlb="${r.id}" ${can?"":"disabled"}>${mx?"Niveau max":!ok2?LOCK()+" "+c+" pierres d’âme":(L?"Monter : ":"Débloquer : ")+c+" pierres d’âme"}</button></div></div>`}
  }
  if(tab==="set"&&setCat===0){
   h+=setCats();
@@ -795,13 +804,14 @@ document.addEventListener("click",e=>{
  if(d.pc!==undefined){prCat=+d.pc;render();return}
  if(d.qc!==undefined){qCat=+d.qc;render();return}
  if(d.qr){claimQ(d.qr);return}
+ if(d.dp){openDepth();return}
  if(d.ra){loadArt(1);render();return}
  if(d.ok){const a=$("#away");if(a)a.remove();return}
  if(d.un){selUp=selUp===d.un?null:d.un;render();return}
  if(d.t){tab=d.t;renderNav();$("#m").innerHTML="";render();return}
  if(d.sk){const[a,b]=d.sk.split(":");S.stock[a]=Math.max(0,Math.min(999,(S.stock[a]||0)+ +b));save();render();return}if(d.fc!==undefined){fCat=+d.fc;render();return}if(d.pb){brewPot(d.pb);return}if(d.fq){S.fq=d.fq==="max"?"max":+d.fq;save();render();return}if(d.f)startJob(d.f);else if(d.uc!==undefined){upCat=+d.uc;render()}else if(d.pk)buyPick();else if(d.u)buyUp(d.u);
  else if(d.t1)buyTier();else if(d.d!==undefined){S.depth=+d.d;spawn();render()}
- else if(d.undo)undoBackup();else if(d.rla)actRel(d.rla);else if(d.rlb)buyRel(d.rlb);else if(d.pr)doPrestige();else if(d.p)buyPres(d.p);
+ else if(d.undo)undoBackup();else if(d.rlb)buyRel(d.rlb);else if(d.pr)doPrestige();
  else if(d.x){$("#ta").value=exp();$("#ta").select();$("#msg").textContent="Copie ce texte pour sauvegarder ta partie."}
  else if(d.i){const ok=imp($("#ta").value);if(!ok)$("#msg").textContent="Sauvegarde invalide.";else{tab="mine";renderNav();$("#m").innerHTML="";render()}}
  else if(d.sn){S.snd=S.snd?0:1;render();beep(520,.1,"triangle",.06)}else if(d.vb){S.vib=S.vib?0:1;render();vib(40)}else if(d.th){S.theme=S.theme==="light"?"dark":"light";document.documentElement.dataset.theme=S.theme}
